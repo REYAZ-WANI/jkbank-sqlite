@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Pensioners Trust Members{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: #000080; /* Navy Blue */
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid #FFD700; /* Gold border */
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .page-header::before {
+        content: '🤝';
+        position: absolute;
+        font-size: 120px;
+        opacity: 0.1;
+        right: 20px;
+        bottom: -20px;
+        transform: rotate(15deg);
+        color: #FFD700; /* Gold color for emoji */
+    }
+    
+    .page-header h2 {
+        font-size: 32px;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .page-header p {
+        font-size: 16px;
+        opacity: 0.95;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .trust-banner {
+        background: #000080; /* Navy Blue */
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        border: 2px solid #FFD700; /* Gold border */
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .trust-text {
+        text-align: center;
+    }
+    
+    .trust-text h3 {
+        font-size: 24px;
+        margin-bottom: 20px;
+        color: #FFD700; /* Gold color */
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        font-weight: bold;
+    }
+    
+    .trust-text p {
+        font-size: 16px;
+        opacity: 0.95;
+        line-height: 1.8;
+        color: #FFD700; /* Gold color */
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .stat-card {
+        background: #000080; /* Navy Blue */
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease;
+        border: 2px solid #FFD700; /* Gold border */
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    .stat-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: #FFD700; /* Gold color */
+        margin-bottom: 5px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .stat-label {
+        color: white;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+    
+    .trust-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        border: 2px solid #000080; /* Navy Blue border */
+    }
+    
+    .trust-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 128, 0.3); /* Navy Blue shadow */
+    }
+    
+    .trust-card::before {
+        content: '🤝';
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 40px;
+        opacity: 0.1;
+    }
+    
+    .trust-header {
+        background: #000080; /* Navy Blue */
+        color: white;
+        padding: 20px;
+        position: relative;
+        border-bottom: 2px solid #FFD700; /* Gold border */
+    }
+    
+    .trust-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #FFD700; /* Gold */
+        color: #000080; /* Navy Blue text */
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: bold;
+        backdrop-filter: blur(5px);
+    }
+    
+    .trust-name {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #FFD700; /* Gold color */
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .trust-code {
+        font-size: 14px;
+        opacity: 0.9;
+        color: white;
+    }
+    
+    .trust-body {
+        padding: 20px;
+    }
+    
+    .trust-info {
+        margin-bottom: 15px;
+    }
+    
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #000080; /* Navy Blue */
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    
+    .info-row i {
+        width: 20px;
+        color: #000080; /* Navy Blue */
+    }
+    
+    .contribution-box {
+        background: #f0f0ff; /* Light navy tint */
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        border-left: 4px solid #FFD700; /* Gold border */
+    }
+    
+    .contribution-title {
+        font-size: 14px;
+        color: #000080; /* Navy Blue */
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .contribution-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: #000080; /* Navy Blue */
+    }
+    
+    .contribution-period {
+        font-size: 12px;
+        color: #666;
+    }
+    
+    .trust-footer {
+        padding: 15px 20px;
+        background: #000080; /* Navy Blue */
+        border-top: 2px solid #FFD700; /* Gold border */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .contributor-badge {
+        background: #FFD700; /* Gold */
+        color: #000080; /* Navy Blue text */
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    
+    .view-details {
+        color: #FFD700; /* Gold */
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .view-details:hover {
+        text-decoration: underline;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 15px;
+        grid-column: 1 / -1;
+        border: 2px solid #000080; /* Navy Blue border */
+    }
+    
+    .empty-state i {
+        font-size: 60px;
+        color: #000080; /* Navy Blue */
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+        color: #000080; /* Navy Blue */
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #666;
+    }
+
+    /* Additional navy blue elements */
+    .hero-button.primary {
+        background: #000080; /* Navy Blue */
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        border: 2px solid #FFD700; /* Gold border */
+        transition: all 0.3s ease;
+    }
+
+    .hero-button.primary:hover {
+        background: #000066; /* Darker navy */
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-hand-holding-heart"></i> JK Bank Pensioners Charitable Trust</h2>
+    <p>Members contributing towards collective welfare and community support</p>
+</div>
+
+<div class="trust-banner">
+    <div class="trust-text">
+        <h3>About the Trust</h3>
+        <p>The JK Bank Pensioners Trust was founded with a noble vision to uplift and support the weaker sections of society through meaningful financial aid, healthcare assistance, and welfare initiatives. Rooted in compassion and guided by a spirit of service, the Trust reflects a collective commitment to making a positive difference. Every voluntary contribution by its members strengthens this mission of hope, dignity, and social responsibility.</p>
+    </div>
+</div>
+
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-value">45</div>
+        <div class="stat-label">Trust Members</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">12</div>
+        <div class="stat-label">Beneficiaries</div>
+    </div>
+</div>
+
+<h3 style="margin: 30px 0 20px; color: #000080; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">Trust Members & Contributors</h3>
+
+<div class="trust-grid">
+    {% if members %}
+        {% for member in members %}
+        <div class="trust-card">
+            <div class="trust-header">
+                <span class="trust-badge"><i class="fas fa-star"></i> Contributor</span>
+                <div class="trust-name">{{ member.NAME or 'Name not available' }}</div>
+                <div class="trust-code">Member Code: {{ member.CODE_NO or 'N/A' }}</div>
+            </div>
+            
+            <div class="trust-body">
+                <div class="trust-info">
+                    {% if member.ADDRESS %}
+                    <div class="info-row">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ member.ADDRESS }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if member.MOBILE %}
+                    <div class="info-row">
+                        <i class="fas fa-phone"></i>
+                        <span>{{ member.MOBILE }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if member.EMAIL %}
+                    <div class="info-row">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ member.EMAIL }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="contribution-box">
+                    <div class="contribution-title">
+                        <span>Annual Contribution</span>
+                        <span class="contribution-period">2025-2026</span>
+                    </div>
+                    <div class="contribution-amount">₹ {{ member.CONTRIBUTION or '5,000' }}</div>
+                </div>
+            </div>
+            
+            <div class="trust-footer">
+                <span class="contributor-badge">
+                    <i class="fas fa-check-circle"></i> 
+                    {{ member.CONTRIBUTION_STATUS or 'Active' }}
+                </span>
+                <a href="#" class="view-details">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>No Trust Members Found</h3>
+            <p>There are currently no members in the trust database.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Trust Deed Link -->
+<div style="text-align: center; margin-top: 40px; padding: 30px; background: #000080; border-radius: 15px; border: 2px solid #FFD700;">
+    <i class="fas fa-file-pdf" style="font-size: 40px; color: #FFD700; margin-bottom: 15px;"></i>
+    <h3 style="color: #FFD700; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Trust Documents</h3>
+    <p style="color: white; margin-bottom: 20px;">Download the official Trust Deed and related documents</p>
+    <a href="{{ url_for('documents') }}" class="hero-button primary" style="display: inline-block;">
+        <i class="fas fa-download"></i> View Trust Documents
+    </a>
+</div>
+{% endblock %}

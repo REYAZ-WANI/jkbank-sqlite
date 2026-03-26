@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Applications</title>
+    <style>
+        body { font-family: Arial; background: #667eea; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        .btn { background: #28a745; color: white; padding: 10px 20px; text-decoration: none; display: inline-block; margin-bottom: 20px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #667eea; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Membership Applications</h2>
+        <a href="/download-applications" class="btn">Download Excel</a>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr><th>App ID</th><th>Date</th><th>Name</th><th>Code</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ app.APPLICATION_ID }}</td><td>{{ app.SUBMISSION_DATE }}</td><td>{{ app.NAME }}</td><td>{{ app.CODE_NO }}</td><td>{{ app.STATUS }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <br><a href="/">Back to Home</a>
+    </div>
+</body>
+</html>

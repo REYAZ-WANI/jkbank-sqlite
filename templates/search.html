@@ -1,0 +1,679 @@
+{% extends "base.html" %}
+
+{% block title %}Search Member{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header::before {
+        content: '🔍';
+        position: absolute;
+        font-size: 120px;
+        opacity: 0.1;
+        right: 20px;
+        bottom: -20px;
+        transform: rotate(15deg);
+    }
+    
+    .page-header h2 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        font-size: 16px;
+        opacity: 0.95;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .search-container {
+        max-width: 800px;
+        margin: 0 auto 40px;
+    }
+    
+    .search-box {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 18px 25px;
+        font-size: 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 50px;
+        outline: none;
+        transition: all 0.3s ease;
+        padding-left: 50px;
+    }
+    
+    .search-input:focus {
+        border-color: #fa709a;
+        box-shadow: 0 0 0 4px rgba(250, 112, 154, 0.1);
+    }
+    
+    .search-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 18px;
+    }
+    
+    .search-btn {
+        padding: 18px 40px;
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+    }
+    
+    .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(250, 112, 154, 0.4);
+    }
+    
+    .search-tips {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .tip {
+        background: #f8f9fa;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-size: 13px;
+        color: #666;
+    }
+    
+    .tip i {
+        color: #fa709a;
+        margin-right: 5px;
+    }
+    
+    /* Multiple Results Styles */
+    .results-container {
+        margin-top: 40px;
+    }
+    
+    .results-header {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .results-count {
+        font-size: 18px;
+        color: #2c3e50;
+    }
+    
+    .results-count span {
+        font-weight: 700;
+        color: #fa709a;
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .result-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        border: 2px solid transparent;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(250, 112, 154, 0.2);
+        border-color: #fa709a;
+    }
+    
+    .result-code {
+        font-size: 14px;
+        color: #fa709a;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .result-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .result-detail {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .result-detail i {
+        width: 20px;
+        color: #fa709a;
+    }
+    
+    /* Single Result Styles */
+    .member-profile {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        animation: slideUp 0.5s ease-out;
+        margin-top: 30px;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .profile-header {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .profile-header::before {
+        content: '👤';
+        position: absolute;
+        font-size: 120px;
+        opacity: 0.1;
+        right: 20px;
+        bottom: -20px;
+    }
+    
+    .profile-name {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+    
+    .profile-code {
+        font-size: 18px;
+        opacity: 0.95;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .profile-body {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 30px;
+        padding: 30px;
+    }
+    
+    .profile-photo {
+        text-align: center;
+    }
+    
+    .photo-frame {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e0e0e0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .no-photo {
+        text-align: center;
+        color: #999;
+    }
+    
+    .no-photo i {
+        font-size: 80px;
+        margin-bottom: 10px;
+    }
+    
+    .profile-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .info-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .info-card.full-width {
+        grid-column: span 2;
+    }
+    
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        font-size: 13px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .info-label i {
+        color: #fa709a;
+    }
+    
+    .info-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        line-height: 1.4;
+    }
+    
+    .profile-footer {
+        padding: 20px 30px;
+        border-top: 2px dashed #e0e0e0;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .action-btn {
+        padding: 12px 25px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .action-btn.primary {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+    
+    .action-btn.secondary {
+        background: #f8f9fa;
+        color: #666;
+        border: 1px solid #e0e0e0;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .not-found {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        margin-top: 30px;
+    }
+    
+    .not-found i {
+        font-size: 80px;
+        color: #fa709a;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .not-found h3 {
+        font-size: 24px;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .not-found p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .suggestions {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 400px;
+        margin: 20px auto 0;
+        text-align: left;
+    }
+    
+    .suggestions h4 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .suggestions ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .suggestions li {
+        padding: 8px 0;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .suggestions li i {
+        color: #fa709a;
+    }
+    
+    .debug-info {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e8f5e8;
+        border-radius: 10px;
+        font-size: 12px;
+        color: #2e7d32;
+        border: 1px solid #a5d6a7;
+    }
+    
+    @media (max-width: 768px) {
+        .search-form {
+            flex-direction: column;
+        }
+        
+        .search-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .profile-body {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-info {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-card.full-width {
+            grid-column: span 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-search"></i> Search Member</h2>
+    <p>Find member details by entering their pension code or name</p>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <form method="POST" action="{{ url_for('search') }}" class="search-form">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="code_no" class="search-input" 
+                       placeholder="Enter Pension Code or Name (e.g., 5748, 005748, or name)" 
+                       value="{{ search_query }}" 
+                       required>
+            </div>
+            <button type="submit" class="search-btn">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+        
+        <div class="search-tips">
+            <span class="tip"><i class="fas fa-lightbulb"></i> Search by code (with or without zeros)</span>
+            <span class="tip"><i class="fas fa-lightbulb"></i> Search by name (partial names work)</span>
+            <span class="tip"><i class="fas fa-lightbulb"></i> Example: 5748, REYAZ, WANI</span>
+        </div>
+    </div>
+</div>
+
+<!-- Multiple Results -->
+{% if multiple_results and search_results %}
+<div class="results-container">
+    <div class="results-header">
+        <div class="results-count">
+            <i class="fas fa-users"></i> Found <span>{{ search_results|length }}</span> members matching "{{ search_query }}"
+        </div>
+        <a href="{{ url_for('search') }}" class="btn btn-secondary">New Search</a>
+    </div>
+    
+    <div class="results-grid">
+        {% for result in search_results %}
+        <a href="javascript:void(0)" onclick="searchSpecific('{{ result.CODE_NO }}')" class="result-card">
+            <div class="result-code"><i class="fas fa-id-card"></i> Code: {{ result.CODE_NO }}</div>
+            <div class="result-name">{{ result.NAME }}</div>
+            {% if result.ADDRESS %}
+            <div class="result-detail">
+                <i class="fas fa-map-marker-alt"></i> {{ result.ADDRESS[:50] }}{% if result.ADDRESS|length > 50 %}...{% endif %}
+            </div>
+            {% endif %}
+            {% if result.MOBILE %}
+            <div class="result-detail">
+                <i class="fas fa-phone"></i> {{ result.MOBILE }}
+            </div>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function searchSpecific(code) {
+    document.querySelector('input[name="code_no"]').value = code;
+    document.querySelector('.search-form').submit();
+}
+</script>
+{% endif %}
+
+<!-- Single Member Result -->
+{% if member %}
+<div class="member-profile">
+    <div class="profile-header">
+        <div class="profile-name">{{ member.NAME }}</div>
+        <div class="profile-code">
+            <i class="fas fa-id-card"></i> Member Code: {{ member.CODE_NO }}
+        </div>
+    </div>
+    
+    <div class="profile-body">
+        <!-- Photo Section -->
+        <div class="profile-photo">
+            <div class="photo-frame">
+                {% if photo %}
+                    <img src="{{ url_for('static', filename='photos/' + photo) }}" alt="{{ member.NAME }}">
+                {% else %}
+                    <div class="no-photo">
+                        <i class="fas fa-user-circle"></i>
+                        <p>No Photo Available</p>
+                        {% if photo_debug %}
+                            <small style="color: #ff6b6b;">{{ photo_debug }}</small>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Info Section -->
+        <div class="profile-info">
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-map-marker-alt"></i> Address
+                </div>
+                <div class="info-value small">{{ member.ADDRESS or 'Not provided' }}</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-phone"></i> Mobile
+                </div>
+                <div class="info-value">{{ member.MOBILE or 'Not provided' }}</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-envelope"></i> Email
+                </div>
+                <div class="info-value">{{ member.EMAIL or 'Not provided' }}</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-calendar"></i> Date of Birth
+                </div>
+                <div class="info-value">{{ member.DOB or 'Not provided' }}</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-calendar-alt"></i> Date of Retirement
+                </div>
+                <div class="info-value">{{ member.RETIREMENT_DATE or 'Not provided' }}</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-label">
+                    <i class="fas fa-building"></i> Last Branch
+                </div>
+                <div class="info-value">{{ member.LAST_BRANCH or 'Not provided' }}</div>
+            </div>
+            
+            {% if member.ACCOUNT_NUMBER %}
+            <div class="info-card full-width">
+                <div class="info-label">
+                    <i class="fas fa-credit-card"></i> Account Details
+                </div>
+                <div class="info-value">A/c: {{ member.ACCOUNT_NUMBER }} | Branch: {{ member.ACCOUNT_BRANCH or 'Not specified' }}</div>
+            </div>
+            {% endif %}
+            
+            {% if member.NOMINEE_NAME %}
+            <div class="info-card full-width">
+                <div class="info-label">
+                    <i class="fas fa-users"></i> Nominee Details
+                </div>
+                <div class="info-value">{{ member.NOMINEE_NAME }} ({{ member.NOMINEE_RELATION or 'Not specified' }})</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="profile-footer">
+        <a href="{{ url_for('members') }}" class="action-btn secondary">
+            <i class="fas fa-arrow-left"></i> Back to Members
+        </a>
+        <a href="{{ url_for('membership_form') }}" class="action-btn primary">
+            <i class="fas fa-edit"></i> Update Information
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Not Found Message -->
+{% if message and not multiple_results %}
+<div class="not-found">
+    <i class="fas fa-user-slash"></i>
+    <h3>{{ message }}</h3>
+    <p>The member you searched for could not be found in our database.</p>
+    
+    <div class="suggestions">
+        <h4><i class="fas fa-lightbulb"></i> Suggestions:</h4>
+        <ul>
+            <li><i class="fas fa-check-circle"></i> Try searching by name instead of code</li>
+            <li><i class="fas fa-check-circle"></i> Check if you entered the correct code</li>
+            <li><i class="fas fa-check-circle"></i> Try without leading zeros (5748 instead of 005748)</li>
+            <li><i class="fas fa-check-circle"></i> Browse all members from the Members page</li>
+        </ul>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('members') }}" class="action-btn primary">
+            <i class="fas fa-users"></i> Browse All Members
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Initial State (no search yet) -->
+{% if not member and not message and not multiple_results and request.method != 'POST' %}
+<div style="text-align: center; padding: 60px; background: white; border-radius: 15px; margin-top: 30px;">
+    <i class="fas fa-search" style="font-size: 80px; color: #fa709a; margin-bottom: 20px; opacity: 0.5;"></i>
+    <h3 style="color: #2c3e50; margin-bottom: 10px;">Search for a Member</h3>
+    <p style="color: #666;">Enter a pension code or name above to find member details</p>
+    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+        <span class="tip"><i class="fas fa-id-card"></i> Try: 5748</span>
+        <span class="tip"><i class="fas fa-user"></i> Try: REYAZ</span>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

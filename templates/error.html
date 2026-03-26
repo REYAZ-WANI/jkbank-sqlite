@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - JK Bank Pensioners Association Kashmir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #800000;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #800000;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-item a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item a:hover {
+            background: #800000;
+            color: white;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-card {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #800000;
+        }
+
+        .error-card h1 {
+            color: #800000;
+            margin-bottom: 20px;
+            font-size: 36px;
+        }
+
+        .error-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .error-message {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: left;
+            border-left: 4px solid #ffd700;
+        }
+
+        .error-message p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .error-message .error-label {
+            font-weight: 600;
+            color: #800000;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #800000;
+        }
+
+        .btn-primary:hover {
+            background: #ffed4a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: #800000;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #660000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(128, 0, 0, 0.3);
+        }
+
+        .footer {
+            background: #660000;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .error-card {
+                padding: 30px 20px;
+            }
+
+            .error-card h1 {
+                font-size: 28px;
+            }
+
+            .error-card h2 {
+                font-size: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">JKBP Association Kashmir</a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/">Home</a></li>
+                <li class="nav-item"><a href="/members">Members Directory</a></li>
+                <li class="nav-item"><a href="/family-protection">Family Protection</a></li>
+                <li class="nav-item"><a href="/membership-form">Membership Form</a></li>
+                <li class="nav-item"><a href="/gallery">📸 Gallery</a></li>
+                <li class="nav-item"><a href="/contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="error-card">
+            <div class="error-icon">⚠️</div>
+            <h1>Oops! Something Went Wrong</h1>
+            <h2>An Error Occurred</h2>
+            
+            <div class="error-message">
+                <span class="error-label">Error Details:</span>
+                <p>{{ error }}</p>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="javascript:history.back()" class="btn btn-primary">
+                    ← Go Back
+                </a>
+                <a href="/" class="btn btn-secondary">
+                    Go to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2024 JK Bank Pensioners Association Kashmir</p>
+    </div>
+</body>
+</html>

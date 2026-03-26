@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JK Bank Pensioners - Members Directory</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea !important;
+        }
+
+        .nav-link {
+            color: #333 !important;
+            font-weight: 500;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #667eea !important;
+            transform: translateY(-2px);
+        }
+
+        /* Members Container - NAVY BLUE */
+        .members-container {
+            background-color: #000080;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin: 20px auto;
+            max-width: 1200px;
+            border: 2px solid #FFD700;
+        }
+
+        /* Heading Style */
+        .members-container h2 {
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            font-weight: bold;
+            letter-spacing: 3px;
+            border-bottom: 4px solid #FFD700;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-size: 2.5em;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: linear-gradient(145deg, #000066, #000080);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.3);
+            border: 1px solid #FFD700;
+            text-align: center;
+        }
+
+        .search-section label {
+            color: #FFD700;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-right: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Search Input */
+        .search-section input {
+            background: linear-gradient(145deg, #00004d, #000066);
+            border: 3px solid #FFD700;
+            color: white;
+            font-weight: bold;
+            padding: 15px 25px;
+            border-radius: 50px;
+            width: 400px;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5), inset -2px -2px 5px rgba(255,255,255,0.1);
+        }
+
+        .search-section input::placeholder {
+            color: rgba(255,255,255,0.6);
+            font-style: italic;
+        }
+
+        .search-section input:focus {
+            background: linear-gradient(145deg, #000066, #000080);
+            outline: none;
+            box-shadow: 0 0 20px #FFD700, inset 2px 2px 5px rgba(0,0,0,0.5);
+            transform: scale(1.02);
+        }
+
+        /* Search Button */
+        .search-section button {
+            background: linear-gradient(145deg, #FFD700, #DAA520);
+            color: #000080;
+            font-weight: bold;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            margin-left: 20px;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5), -2px -2px 5px rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            border: 2px solid #FFF;
+        }
+
+        .search-section button:hover {
+            background: linear-gradient(145deg, #DAA520, #FFD700);
+            transform: translateY(-3px);
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.6);
+        }
+
+        .search-section button:active {
+            transform: translateY(0);
+        }
+
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(145deg, #000066, #000080);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+        }
+
+        /* Photo Section - PERFECTLY CENTERED */
+        .photo-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            width: 100%;
+            min-height: 320px;
+        }
+
+        .photo-frame {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .member-photo {
+            max-width: 250px;
+            max-height: 300px;
+            width: auto;
+            height: auto;
+            border: 5px solid #FFD700;
+            border-radius: 20px;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+            background: white;
+            padding: 8px;
+            transition: transform 0.3s ease;
+            display: block;
+            object-fit: contain;
+        }
+
+        .member-photo:hover {
+            transform: scale(1.05);
+        }
+
+        /* No Photo Placeholder - PERFECTLY CENTERED */
+        .no-photo {
+            width: 250px;
+            height: 300px;
+            background: linear-gradient(145deg, #333, #555);
+            border: 5px solid #FFD700;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .no-photo span {
+            color: white;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            text-align: center;
+            padding: 20px;
+            word-wrap: break-word;
+        }
+
+        /* Table Style - EMBOSSED EFFECT */
+        .info-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+            margin: 30px 0;
+        }
+
+        .info-table tr {
+            background: linear-gradient(145deg, #000066, #000080);
+            box-shadow: 8px 8px 15px rgba(0,0,0,0.6), -3px -3px 8px rgba(255,255,255,0.1);
+            border-radius: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .info-table tr:hover {
+            transform: translateX(5px);
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.7);
+        }
+
+        .info-table td {
+            padding: 18px 25px;
+            color: white;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Column Labels - EMBOSSED EFFECT (Gold Color) */
+        .info-table td:first-child {
+            background: linear-gradient(145deg, #00004d, #000066);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 15px 0 0 15px;
+            width: 220px;
+            box-shadow: inset -3px -3px 8px rgba(0,0,0,0.7), inset 3px 3px 8px rgba(255,255,255,0.15);
+            color: #FFD700;
+            font-size: 1.3em;
+            font-family: 'Times New Roman', serif;
+        }
+
+        /* Values - RAISED WHITE TEXT */
+        .info-table td:last-child {
+            background: linear-gradient(145deg, #000080, #000099);
+            border-radius: 0 15px 15px 0;
+            box-shadow: inset 3px 3px 8px rgba(0,0,0,0.7), inset -3px -3px 8px rgba(255,255,255,0.15);
+            color: white;
+            font-weight: bold;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+            font-size: 1.3em;
+            letter-spacing: 1px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .info-note {
+            text-align: center;
+            color: #FFD700;
+            margin-top: 20px;
+            font-style: italic;
+            font-weight: bold;
+            border-top: 1px dashed #FFD700;
+            padding-top: 20px;
+        }
+
+        /* Not Found Message */
+        .not-found {
+            background: linear-gradient(145deg, #8B0000, #A52A2A);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            border: 3px solid #FFD700;
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.6);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-top: 30px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 8px solid rgba(255,255,255,0.3);
+            border-top: 8px solid #FFD700;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            background: linear-gradient(145deg, #8B0000, #A52A2A);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            border: 3px solid #FFD700;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: white;
+            font-size: 1.1em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .footer a {
+            color: #FFD700;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .members-container {
+                padding: 20px;
+            }
+            
+            .search-section input {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .search-section button {
+                width: 100%;
+                margin-left: 0;
+            }
+            
+            .info-table td {
+                padding: 12px 15px;
+                font-size: 1em;
+            }
+            
+            .info-table td:first-child {
+                width: 140px;
+            }
+
+            .photo-section {
+                min-height: 280px;
+            }
+
+            .member-photo {
+                max-width: 200px;
+                max-height: 250px;
+            }
+
+            .no-photo {
+                width: 200px;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">JK Bank Pensioners</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/members">Members</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/family-protection">Family Protection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/membership-form">Membership Form</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/gallery">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/documents">Documents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin">Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Members Container -->
+    <div class="members-container">
+        <h2>
+            <!-- Static logo placeholder for simplicity; original logic used dynamic logo -->
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23FFD700'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='%23000080' font-weight='bold'%3EJK%3C/text%3E%3C/svg%3E" 
+                 alt="JK Bank pensioners Logo" 
+                 style="height: 50px; width: auto; vertical-align: middle; margin-right: 10px;">
+            Members Directory 
+            <span style="vertical-align: middle;">👨‍👩‍👧‍👦</span>
+        </h2>
+        
+        <!-- Search Section -->
+        <div class="search-section">
+            <label for="searchInput">Search by Code or Name:</label>
+            <input type="text" id="searchInput" placeholder="e.g., 005748, 803, or Name" autofocus>
+            <button onclick="searchMember()">🔍 Search</button>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div id="loading" class="spinner" style="display: none;"></div>
+        
+        <!-- Error Message -->
+        <div id="error" class="error-message" style="display: none;"></div>
+        
+        <!-- Result Section -->
+        <div id="result" style="display: none;">
+            <div class="photo-section">
+                <div class="photo-frame">
+                    <img id="memberPhoto" class="member-photo" src="" alt="Member Photo" style="display: none;">
+                    <div id="noPhoto" class="no-photo" style="display: none;">
+                        <span>📸 No Photo Available</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <table class="info-table" id="memberInfoTable">
+                    <tbody id="memberTableBody"></tbody>
+                 </table>
+                <div class="info-note">
+                    ✨ Complete Member Record
+                </div>
+            </div>
+        </div>
+        
+        <!-- Not Found Message -->
+        <div id="notFound" class="not-found" style="display: none;">
+            ❌ Member Not Found
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 JK Bank Pensioners Welfare Association | <a href="/">Home</a> | <a href="/contact">Contact</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============================================================
+        // LOGIC INSPIRED BY smembers.html (simple fetch & card display)
+        // but RETAINS all the design & structure of members.html
+        // ============================================================
+        
+        // Helper: format display values (clean up "000000" or empty)
+        function formatValue(val) {
+            if (!val || val === "" || val === "000000") return "NOT AVAILABLE";
+            return val;
+        }
+
+        // Core rendering function that mirrors the clean approach from smembers.html
+        // It builds a card-like table with photo handling, exactly as members.html design expects.
+        function renderMemberCard(data) {
+            // Handle photo display
+            const photoUrl = data.photo || data.PHOTO || '';
+            if (photoUrl && photoUrl.trim() !== '') {
+                document.getElementById('memberPhoto').src = photoUrl;
+                document.getElementById('memberPhoto').style.display = 'block';
+                document.getElementById('noPhoto').style.display = 'none';
+            } else {
+                document.getElementById('memberPhoto').style.display = 'none';
+                document.getElementById('noPhoto').style.display = 'flex';
+            }
+
+            // Populate table with fields in order: MEMBER NO, FPP NO, CODE, NAME, ADDRESS, CELL NO etc.
+            // This uses the simple, direct logic from smembers.html but adapts to all available fields.
+            const tbody = document.getElementById('memberTableBody');
+            tbody.innerHTML = '';
+            
+            // Define field order with consistent labels and icons (similar to smembers.html style but using members.html table structure)
+            // We'll incorporate all possible keys from the returned data.
+            const fields = [
+                { key: 'member_no', label: 'MEMBER NO', altKeys: ['MEMBER_NO', 'MEMBER NO'] },
+                { key: 'fpp_no', label: 'FPP NO', altKeys: ['FPP_NO', 'FPP NO'] },
+                { key: 'code', label: 'CODE NO', altKeys: ['CODE', 'member_code'] },
+                { key: 'name', label: 'NAME', altKeys: ['NAME'] },
+                { key: 'address', label: 'ADDRESS', altKeys: ['ADDRESS'] },
+                { key: 'mobile', label: 'CELL NO', altKeys: ['CELL_NO', 'cell_no', 'MOBILE'] },
+                { key: 'email', label: 'EMAIL', altKeys: ['EMAIL'] },
+                { key: 'dob', label: 'DATE OF BIRTH', altKeys: ['DOB'] },
+                { key: 'retirement_date', label: 'RETIREMENT DATE', altKeys: ['RETIREMENT_DATE'] },
+                { key: 'spouse_name', label: 'SPOUSE NAME', altKeys: ['SPOUSE_NAME'] },
+                { key: 'nominee', label: 'NOMINEE', altKeys: ['NOMINEE'] },
+                { key: 'bank_account', label: 'BANK ACCOUNT', altKeys: ['BANK_ACCOUNT'] },
+                { key: 'branch', label: 'BRANCH', altKeys: ['BRANCH'] },
+                { key: 'pension_amount', label: 'PENSION AMOUNT', altKeys: ['PENSION_AMOUNT'] },
+                { key: 'father_name', label: 'FATHER NAME', altKeys: ['FATHER_NAME'] },
+                { key: 'joining_date', label: 'JOINING DATE', altKeys: ['JOINING_DATE'] },
+                { key: 'designation', label: 'DESIGNATION', altKeys: ['DESIGNATION'] },
+                { key: 'pensioner_type', label: 'PENSIONER TYPE', altKeys: ['PENSIONER_TYPE'] }
+            ];
+            
+            // Helper to extract value from data using primary key and alternative keys
+            function getFieldValue(primaryKey, altKeys) {
+                // check primary key directly
+                if (data[primaryKey] && data[primaryKey] !== "" && data[primaryKey] !== "000000") return data[primaryKey];
+                // check case variations
+                if (data[primaryKey.toUpperCase()] && data[primaryKey.toUpperCase()] !== "" && data[primaryKey.toUpperCase()] !== "000000") return data[primaryKey.toUpperCase()];
+                if (data[primaryKey.toLowerCase()] && data[primaryKey.toLowerCase()] !== "" && data[primaryKey.toLowerCase()] !== "000000") return data[primaryKey.toLowerCase()];
+                // iterate alt keys
+                for (let alt of altKeys) {
+                    if (data[alt] && data[alt] !== "" && data[alt] !== "000000") return data[alt];
+                    if (data[alt.toUpperCase()] && data[alt.toUpperCase()] !== "" && data[alt.toUpperCase()] !== "000000") return data[alt.toUpperCase()];
+                    if (data[alt.toLowerCase()] && data[alt.toLowerCase()] !== "" && data[alt.toLowerCase()] !== "000000") return data[alt.toLowerCase()];
+                }
+                return null;
+            }
+            
+            // track displayed fields to avoid duplicates
+            const displayedKeys = new Set();
+            
+            // Loop through defined fields and add rows
+            fields.forEach(field => {
+                let value = getFieldValue(field.key, field.altKeys);
+                if (value !== null && value !== undefined && value !== "" && value !== "000000") {
+                    const row = document.createElement('tr');
+                    const labelCell = document.createElement('td');
+                    const valueCell = document.createElement('td');
+                    // Use icon mapping based on label (clean, no duplicate icons)
+                    let icon = '📄';
+                    if (field.label === 'MEMBER NO') icon = '🎫';
+                    else if (field.label === 'FPP NO') icon = '📋';
+                    else if (field.label === 'CODE NO') icon = '🔢';
+                    else if (field.label === 'NAME') icon = '👤';
+                    else if (field.label === 'ADDRESS') icon = '🏠';
+                    else if (field.label === 'CELL NO') icon = '📱';
+                    else if (field.label === 'EMAIL') icon = '✉️';
+                    else if (field.label === 'DATE OF BIRTH') icon = '🎂';
+                    else if (field.label === 'RETIREMENT DATE') icon = '📆';
+                    else if (field.label === 'SPOUSE NAME') icon = '💑';
+                    else if (field.label === 'NOMINEE') icon = '📝';
+                    else if (field.label === 'BANK ACCOUNT') icon = '🏦';
+                    else if (field.label === 'BRANCH') icon = '🏛️';
+                    else if (field.label === 'PENSION AMOUNT') icon = '💰';
+                    else if (field.label === 'FATHER NAME') icon = '👨';
+                    else if (field.label === 'JOINING DATE') icon = '📅';
+                    else if (field.label === 'DESIGNATION') icon = '💼';
+                    else if (field.label === 'PENSIONER TYPE') icon = '📌';
+                    
+                    labelCell.innerHTML = `${icon} ${field.label}`;
+                    valueCell.textContent = value;
+                    row.appendChild(labelCell);
+                    row.appendChild(valueCell);
+                    tbody.appendChild(row);
+                    displayedKeys.add(field.key);
+                    field.altKeys.forEach(ak => displayedKeys.add(ak.toLowerCase()));
+                }
+            });
+            
+            // Additional fields not covered but present in data (to mimic completeness from smembers.html but using table design)
+            // This ensures any extra columns like 'member_no_raw', 'notes', etc. are shown if they exist.
+            for (let [key, val] of Object.entries(data)) {
+                if (val === null || val === undefined || val === "") continue;
+                if (val === "000000") continue;
+                // skip status or internal flags
+                if (key === 'status' || key === 'total_found' || key === 'photo' || key === 'PHOTO') continue;
+                // skip if already displayed via standard fields
+                let keyLower = key.toLowerCase();
+                let already = false;
+                for (let d of displayedKeys) {
+                    if (d.toLowerCase() === keyLower) { already = true; break; }
+                }
+                if (already) continue;
+                // Also skip if key matches any label we already covered conceptually
+                const commonFields = ['member_no','fpp_no','code','name','address','mobile','cell_no','email','dob','retirement_date','spouse_name','nominee','bank_account','branch','pension_amount','father_name','joining_date','designation','pensioner_type'];
+                if (commonFields.includes(keyLower)) continue;
+                
+                // format nice label
+                let niceLabel = key.replace(/_/g, ' ').toUpperCase();
+                const row = document.createElement('tr');
+                const labelCell = document.createElement('td');
+                const valueCell = document.createElement('td');
+                labelCell.innerHTML = `📄 ${niceLabel}`;
+                valueCell.textContent = val;
+                row.appendChild(labelCell);
+                row.appendChild(valueCell);
+                tbody.appendChild(row);
+            }
+            
+            // If still no rows, show a fallback message
+            if (tbody.children.length === 0) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 2;
+                cell.textContent = 'No detailed information available.';
+                cell.style.textAlign = 'center';
+                cell.style.color = '#FFD700';
+                row.appendChild(cell);
+                tbody.appendChild(row);
+            }
+        }
+        
+        // The main search function based on smembers.html style (simple fetch, handle status "found")
+        // but fully integrated with members.html design.
+        function searchMember() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                alert("⚠️ Please enter code number, MEMBER NO, FPP NO or name");
+                return;
+            }
+            
+            // Show loading spinner
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            // API call as per smembers.html logic: fetch `/search?query=...`
+            fetch(`/search?query=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    // As per smembers.html: if status !== "found", show not found message.
+                    if (data.status !== "found") {
+                        document.getElementById('notFound').style.display = 'block';
+                        return;
+                    }
+                    
+                    // Data found. Process using smembers.html simplicity but map all fields.
+                    // Ensure we have member_no and fpp_no fallbacks like in smembers.html (handle 000000 cases)
+                    // We'll create a unified member object.
+                    const memberData = { ...data };
+                    
+                    // Normalize common fields for consistency
+                    if (!memberData.member_no && memberData.MEMBER_NO) memberData.member_no = memberData.MEMBER_NO;
+                    if (!memberData.member_no && memberData['MEMBER NO']) memberData.member_no = memberData['MEMBER NO'];
+                    if (!memberData.fpp_no && memberData.FPP_NO) memberData.fpp_no = memberData.FPP_NO;
+                    if (!memberData.fpp_no && memberData['FPP NO']) memberData.fpp_no = memberData['FPP NO'];
+                    if (!memberData.code && memberData.CODE) memberData.code = memberData.CODE;
+                    if (!memberData.name && memberData.NAME) memberData.name = memberData.NAME;
+                    if (!memberData.address && memberData.ADDRESS) memberData.address = memberData.ADDRESS;
+                    if (!memberData.mobile && memberData.CELL_NO) memberData.mobile = memberData.CELL_NO;
+                    if (!memberData.mobile && memberData.MOBILE) memberData.mobile = memberData.MOBILE;
+                    
+                    // Format values exactly like smembers.html: "NOT AVAILABLE" for missing/000000
+                    // But renderMemberCard will handle formatting display with NOT AVAILABLE.
+                    // However the smembers.html logic showed that if member_no is "000000" it displays "NOT AVAILABLE"
+                    // We'll pass raw data; render function handles that.
+                    
+                    // Render card with design from members.html, but data handling from smembers.html logic.
+                    renderMemberCard(memberData);
+                    document.getElementById('result').style.display = 'block';
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error').style.display = 'block';
+                    document.getElementById('error').textContent = 'Network error: ' + error.message + '. Please check connection.';
+                });
+        }
+        
+        // Allow Enter key to trigger search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchMember();
+            }
+        });
+        
+        // Auto-focus on search input
+        window.onload = function() {
+            document.getElementById('searchInput').focus();
+        };
+    </script>
+</body>
+</html>

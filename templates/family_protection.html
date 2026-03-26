@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JK Bank Pensioners - Family Protection Plan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea !important;
+        }
+
+        .nav-link {
+            color: #333 !important;
+            font-weight: 500;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #667eea !important;
+            transform: translateY(-2px);
+        }
+
+        /* Family Protection Plan Container - NAVY BLUE */
+        .family-protection-container {
+            background-color: #000080;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            margin: 20px auto;
+            max-width: 1200px;
+            border: 2px solid #FFD700;
+        }
+
+        /* Heading Style */
+        .family-protection-container h2 {
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            font-weight: bold;
+            letter-spacing: 3px;
+            border-bottom: 4px solid #FFD700;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-size: 2.5em;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .fpp-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: 3px solid #FFD700;
+            overflow: hidden;
+        }
+
+        .fpp-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: linear-gradient(145deg, #000066, #000080);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.3);
+            border: 1px solid #FFD700;
+            text-align: center;
+        }
+
+        .search-section label {
+            color: #FFD700;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-right: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Search Input */
+        .search-section input {
+            background: linear-gradient(145deg, #00004d, #000066);
+            border: 3px solid #FFD700;
+            color: white;
+            font-weight: bold;
+            padding: 15px 25px;
+            border-radius: 50px;
+            width: 400px;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5), inset -2px -2px 5px rgba(255,255,255,0.1);
+        }
+
+        .search-section input::placeholder {
+            color: rgba(255,255,255,0.6);
+            font-style: italic;
+        }
+
+        .search-section input:focus {
+            background: linear-gradient(145deg, #000066, #000080);
+            outline: none;
+            box-shadow: 0 0 20px #FFD700, inset 2px 2px 5px rgba(0,0,0,0.5);
+            transform: scale(1.02);
+        }
+
+        /* Search Button */
+        .search-section button {
+            background: linear-gradient(145deg, #FFD700, #DAA520);
+            color: #000080;
+            font-weight: bold;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            margin-left: 20px;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5), -2px -2px 5px rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            border: 2px solid #FFF;
+        }
+
+        .search-section button:hover {
+            background: linear-gradient(145deg, #DAA520, #FFD700);
+            transform: translateY(-3px);
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.6);
+        }
+
+        .search-section button:active {
+            transform: translateY(0);
+        }
+
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(145deg, #000066, #000080);
+            border: 3px solid #FFD700;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+        }
+
+        /* Photo Section */
+        .photo-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            width: 100%;
+            min-height: 320px;
+        }
+
+        .photo-frame {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .member-photo {
+            max-width: 250px;
+            max-height: 300px;
+            width: auto;
+            height: auto;
+            border: 5px solid #FFD700;
+            border-radius: 20px;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+            background: white;
+            padding: 8px;
+            transition: transform 0.3s ease;
+            display: block;
+            object-fit: contain;
+        }
+
+        .member-photo:hover {
+            transform: scale(1.05);
+        }
+
+        /* No Photo Placeholder */
+        .no-photo {
+            width: 250px;
+            height: 300px;
+            background: linear-gradient(145deg, #333, #555);
+            border: 5px solid #FFD700;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .no-photo span {
+            color: white;
+            font-size: 1.3em;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            text-align: center;
+            padding: 20px;
+            word-wrap: break-word;
+        }
+
+        /* Table Style */
+        .info-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 15px;
+            margin: 30px 0;
+        }
+
+        .info-table tr {
+            background: linear-gradient(145deg, #000066, #000080);
+            box-shadow: 8px 8px 15px rgba(0,0,0,0.6), -3px -3px 8px rgba(255,255,255,0.1);
+            border-radius: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .info-table tr:hover {
+            transform: translateX(5px);
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.7);
+        }
+
+        .info-table td {
+            padding: 18px 25px;
+            color: white;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Column Labels - Gold Color */
+        .info-table td:first-child {
+            background: linear-gradient(145deg, #00004d, #000066);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 15px 0 0 15px;
+            width: 220px;
+            box-shadow: inset -3px -3px 8px rgba(0,0,0,0.7), inset 3px 3px 8px rgba(255,255,255,0.15);
+            color: #FFD700;
+            font-size: 1.3em;
+            font-family: 'Times New Roman', serif;
+        }
+
+        /* Values */
+        .info-table td:last-child {
+            background: linear-gradient(145deg, #000080, #000099);
+            border-radius: 0 15px 15px 0;
+            box-shadow: inset 3px 3px 8px rgba(0,0,0,0.7), inset -3px -3px 8px rgba(255,255,255,0.15);
+            color: white;
+            font-weight: bold;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8);
+            font-size: 1.3em;
+            letter-spacing: 1px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Not Found Message */
+        .not-found {
+            background: linear-gradient(145deg, #8B0000, #A52A2A);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            border: 3px solid #FFD700;
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.6);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-top: 30px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 8px solid rgba(255,255,255,0.3);
+            border-top: 8px solid #FFD700;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+            margin: 30px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            background: linear-gradient(145deg, #8B0000, #A52A2A);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            border: 3px solid #FFD700;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+            margin-top: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: white;
+            font-size: 1.1em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .footer a {
+            color: #FFD700;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .family-protection-container {
+                padding: 20px;
+            }
+            
+            .search-section input {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .search-section button {
+                width: 100%;
+                margin-left: 0;
+            }
+            
+            .info-table td {
+                padding: 12px 15px;
+                font-size: 1em;
+            }
+            
+            .info-table td:first-child {
+                width: 140px;
+            }
+
+            .photo-section {
+                min-height: 280px;
+            }
+
+            .member-photo, .no-photo {
+                max-width: 200px;
+                max-height: 250px;
+            }
+
+            .no-photo {
+                width: 200px;
+                height: 250px;
+            }
+
+            .no-photo span {
+                font-size: 1.1em;
+            }
+
+            .family-protection-container h2 {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">JK Bank Pensioners</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/members">Members</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/family-protection">Family Protection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/membership-form">Membership Form</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/gallery">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/documents">Documents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin">Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Family Protection Plan Container -->
+    <div class="family-protection-container">
+        <h2>
+            <div class="fpp-logo">
+                <img src="{{ url_for('static', filename='logo/fpp.png') }}" alt="FPP Logo">
+            </div>
+            Family Protection Plan 
+            <span style="vertical-align: middle;">👨‍👩‍👧‍👦</span>
+        </h2>
+        
+        <!-- Search Section -->
+        <div class="search-section">
+            <label for="searchCode">Enter Code No:</label>
+            <input type="text" id="searchCode" placeholder="005748 - or 5748" autofocus>
+            <button onclick="searchFamily()">🔍 Search</button>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div id="loading" class="spinner" style="display: none;"></div>
+        
+        <!-- Error Message -->
+        <div id="error" class="error-message" style="display: none;"></div>
+        
+        <!-- Result Section -->
+        <div id="result" style="display: none;">
+            <div class="photo-section">
+                <div class="photo-frame">
+                    <img id="memberPhoto" class="member-photo" src="" alt="Member Photo" style="display: none;">
+                    <div id="noPhoto" class="no-photo" style="display: none;">
+                        <span>📸 No Photo Available</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <table class="info-table">
+                    <tr>
+                        <td>🏷️ FPP NO</td>
+                        <td id="fppNo"></td>
+                    </tr>
+                    <tr>
+                        <td>🔢 CODE NO</td>
+                        <td id="code"></td>
+                    </tr>
+                    <tr>
+                        <td>👤 NAME</td>
+                        <td id="name"></td>
+                    </tr>
+                    <tr>
+                        <td>📱 CELL NO</td>
+                        <td id="cellNo"></td>
+                    </tr>
+                    <tr>
+                        <td>🏠 ADDRESS</td>
+                        <td id="address"></td>
+                    </tr>
+                    <tr>
+                        <td>📅 DOR</td>
+                        <td id="dor"></td>
+                    </tr>
+                    <tr>
+                        <td>📍 ZONE</td>
+                        <td id="zone"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Not Found Message -->
+        <div id="notFound" class="not-found" style="display: none;">
+            ❌ Member Not Found in Family Protection Plan
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 JK Bank Pensioners Welfare Association | <a href="/">Home</a> | <a href="/contact">Contact</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to format DOR to Mmm-YYYY format
+        function formatDOR(dor) {
+            if (!dor || dor === "N/A" || dor === "NOT AVAILABLE") return "N/A";
+            
+            // If already in Mmm-YYYY format, return as is
+            if (dor.match(/^[A-Z]{3}-\d{4}$/)) return dor;
+            
+            try {
+                // Handle format like "2024-03-01 00:00:00"
+                let dateStr = dor.split(' ')[0];
+                let date = new Date(dateStr);
+                
+                // Check if valid date
+                if (!isNaN(date.getTime())) {
+                    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                    return `${months[date.getMonth()]}-${date.getFullYear()}`;
+                }
+                
+                // Handle format like "01-03-2024" or "03/01/2024"
+                let parts = dateStr.split(/[-/]/);
+                if (parts.length === 3) {
+                    let year = parts[2];
+                    let month = parts[1];
+                    let day = parts[0];
+                    
+                    // If month is > 12, it's probably day-month-year
+                    if (parseInt(month) > 12) {
+                        month = parts[0];
+                        day = parts[1];
+                    }
+                    
+                    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                    let monthNum = parseInt(month);
+                    if (monthNum >= 1 && monthNum <= 12) {
+                        return `${months[monthNum-1]}-${year}`;
+                    }
+                }
+            } catch(e) {
+                console.log("Date parsing error:", e);
+            }
+            
+            return dor;
+        }
+
+        function searchFamily() {
+            const query = document.getElementById('searchCode').value.trim();
+            
+            if (!query) {
+                alert('⚠️ Please enter a code number');
+                return;
+            }
+            
+            // Show loading spinner
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            fetch(`/search-family?query=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    if (data.status === 'found') {
+                        // Fill in the data
+                        document.getElementById('fppNo').textContent = data.fpp_no || 'N/A';
+                        document.getElementById('code').textContent = data.code || 'N/A';
+                        document.getElementById('name').textContent = data.name || 'N/A';
+                        document.getElementById('cellNo').textContent = data.cell_no || 'N/A';
+                        document.getElementById('address').textContent = data.address || 'N/A';
+                        // Format DOR before displaying
+                        document.getElementById('dor').textContent = formatDOR(data.dor || 'N/A');
+                        document.getElementById('zone').textContent = data.zone || 'N/A';
+                        
+                        // Handle photo
+                        if (data.photo) {
+                            document.getElementById('memberPhoto').src = data.photo;
+                            document.getElementById('memberPhoto').style.display = 'block';
+                            document.getElementById('noPhoto').style.display = 'none';
+                        } else {
+                            document.getElementById('memberPhoto').style.display = 'none';
+                            document.getElementById('noPhoto').style.display = 'flex';
+                        }
+                        
+                        document.getElementById('result').style.display = 'block';
+                    } else if (data.status === 'not found') {
+                        document.getElementById('notFound').style.display = 'block';
+                    } else {
+                        document.getElementById('error').style.display = 'block';
+                        document.getElementById('error').textContent = data.message || 'An error occurred';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error').style.display = 'block';
+                    document.getElementById('error').textContent = 'Network error: ' + error.message;
+                });
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('searchCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchFamily();
+            }
+        });
+
+        // Auto-focus on search input
+        window.onload = function() {
+            document.getElementById('searchCode').focus();
+        };
+    </script>
+</body>
+</html>
