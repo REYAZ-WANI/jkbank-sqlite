@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Member Details{% endblock %}
+
+{% block content %}
+<div style="background-color: #000080; padding: 40px; border-radius: 20px; border: 2px solid #FFD700;">
+    <h2 style="color: white; text-align: center;">Member Details</h2>
+    
+    <div style="background: linear-gradient(145deg, #000066, #000080); border: 2px solid #FFD700; border-radius: 15px; padding: 30px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold; width: 30%;">CODE NO</td>
+                <td style="padding: 12px; color: white;">{{ member.get('CODE_NO', 'N/A') }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">NAME</td>
+                <td style="padding: 12px; color: white;">{{ member.get('NAME', 'N/A') }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">MEMBER NO</td>
+                <td style="padding: 12px; color: white;">{{ member.get('MEMBER_NO', 'N/A') }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">FPP NO</td>
+                <td style="padding: 12px; color: white;">{{ member.get('FPP_NO', 'N/A') }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">ADDRESS</td>
+                <td style="padding: 12px; color: white;">{{ member.get('ADDRESS', 'N/A') }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">MOBILE / CELL</td>
+                <td style="padding: 12px; color: white;">{{ member.get('MOBILE', member.get('CELL_NO', 'N/A')) }}</td>
+            </tr>
+            {% if member.get('DOR') %}
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">DATE OF RETIREMENT</td>
+                <td style="padding: 12px; color: white;">{{ member.get('DOR', 'N/A') }}</td>
+            </tr>
+            {% endif %}
+            {% if member.get('ZONE') %}
+            <tr style="border-bottom: 1px solid #FFD700;">
+                <td style="padding: 12px; color: #FFD700; font-weight: bold;">ZONE</td>
+                <td style="padding: 12px; color: white;">{{ member.get('ZONE', 'N/A') }}</td>
+            </tr>
+            {% endif %}
+        </table>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/members" style="background: #FFD700; color: #000080; padding: 10px 20px; border-radius: 25px; text-decoration: none;">Back to Members</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

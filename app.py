@@ -509,7 +509,7 @@ def admin_login():
         pwd = request.form["password"]
         if user == ADMIN_USER and pwd == ADMIN_PASS:
             session["admin"] = True
-            return redirect(url_for("upload_document"))
+            return redirect(url_for("admin_dashboard"))
         else:
             return render_template("admin_login.html", error="Invalid Credentials")
     return render_template("admin_login.html")
@@ -563,7 +563,7 @@ def logout():
 # ==================== GALLERY ROUTES ====================
 @app.route("/gallery")
 def photo_gallery():
-    return render_template("gallery.html")
+    return redirect("/static/gallery_view.html")
 
 @app.route("/api/gallery/photos")
 def get_gallery_photos():
@@ -754,3 +754,277 @@ def download_applications():
     except Exception as e:
         print(f"Error: {e}")
         return f"Error: {str(e)}", 500
+
+@app.route("/send-message", methods=['POST'])
+def send_message():
+    try:
+        data = request.get_json()
+        name = data.get('name', '')
+        email = data.get('email', '')
+        phone = data.get('phone', '')
+        message = data.get('message', '')
+        
+        # Here you can add email sending logic
+        # For now, we'll just log the message and return success
+        print(f"New message from {name} ({email}): {message}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'Thank you for contacting us! We will get back to you soon.'
+        })
+    except Exception as e:
+        print(f"Error sending message: {e}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to send message. Please try again later.'
+        }), 500
+
+# ==================== ADDITIONAL ADMIN ROUTES ====================
+
+
+@app.route("/admin/dashboard")
+def admin_dashboard():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*) FROM members")
+    members_count = cur.fetchone()[0]
+    cur.execute("SELECT COUNT(*) FROM family_protection")
+    family_count = cur.fetchone()[0]
+    conn.close()
+    
+    # Count documents in folder
+    doc_folder = app.config.get('DOCUMENT_FOLDER', os.path.join(BASE_DIR, 'static', 'documents'))
+    documents_count = len(os.listdir(doc_folder)) if os.path.exists(doc_folder) else 0
+    
+    return render_template("admin_dashboard.html", 
+                           members_count=members_count,
+                           family_count=family_count,
+                           documents_count=documents_count)
+
+
+@app.route("/admin/members")
+def admin_member_list():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM members ORDER BY CODE_NO")
+    members = cur.fetchall()
+    conn.close()
+    
+    member_list = []
+    for m in members:
+        member_list.append({
+            'id': m[0],
+            'CODE_NO': m[1],
+            'MEMBER_NO': m[2],
+            'FPP_NO': m[3],
+            'NAME': m[4],
+            'ADDRESS': m[5],
+            'MOBILE': m[6],
+            'CELL_NO': m[7]
+        })
+    
+    return render_template("admin_member_list.html", members=member_list)
+
+@app.route("/admin/add-member", methods=["GET", "POST"])
+def add_member():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    if request.method == "POST":
+        code_no = request.form.get("code", "").strip()
+        name = request.form.get("name", "").upper()
+        address = request.form.get("address", "").upper()
+        mobile = request.form.get("mobile", "")
+        
+        conn = get_db()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO members (CODE_NO, NAME, ADDRESS, MOBILE)
+                VALUES (?, ?, ?, ?)
+            """, (code_no, name, address, mobile))
+            conn.commit()
+        except Exception as e:
+            conn.close()
+            return f"Error: {e}"
+        conn.close()
+        
+        return redirect(url_for("admin_member_list"))
+    
+    return render_template("admin_add_member.html")
+
+@app.route("/admin/edit/<code>", methods=["GET", "POST"])
+def edit_member(code):
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    
+    if request.method == "POST":
+        name = request.form.get("name", "").upper()
+        address = request.form.get("address", "").upper()
+        mobile = request.form.get("mobile", "")
+        
+        cur.execute("""
+            UPDATE members SET NAME=?, ADDRESS=?, MOBILE=?
+            WHERE CODE_NO=?
+        """, (name, address, mobile, code))
+        conn.commit()
+        conn.close()
+        return redirect(url_for("admin_member_list"))
+    
+    cur.execute("SELECT * FROM members WHERE CODE_NO=?", (code,))
+    member = cur.fetchone()
+    conn.close()
+    
+    if not member:
+        return "Member not found"
+    
+    member_dict = {
+        'CODE_NO': member[1],
+        'NAME': member[4],
+        'ADDRESS': member[5],
+        'MOBILE': member[6]
+    }
+    
+    return render_template("admin_edit_member.html", member=member_dict)
+
+@app.route("/admin/delete/<code>")
+def delete_member(code):
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM members WHERE CODE_NO=?", (code,))
+    conn.commit()
+    conn.close()
+    
+    return redirect(url_for("admin_member_list"))
+
+@app.route("/admin/upload-photo", methods=["GET", "POST"])
+def upload_photo():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    if request.method == "POST":
+        file = request.files.get("photo")
+        code = request.form.get("code", "").strip()
+        
+        if file and file.filename:
+            photo_path = os.path.join(BASE_DIR, 'static', 'photos')
+            os.makedirs(photo_path, exist_ok=True)
+            file.save(os.path.join(photo_path, f"{code}.jpg"))
+            return "Photo uploaded successfully!"
+    
+    return render_template("admin_upload_photo.html")
+
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("admin", None)
+    return redirect(url_for("admin_login"))
+
+# ==================== TEST ROUTES ====================
+@app.route("/ping")
+def ping():
+    return "pong"
+
+@app.route("/check-admin")
+def check_admin():
+    return "Admin session: " + str(session.get('admin'))
+
+# ==================== FAMILY PROTECTION ADMIN ====================
+
+@app.route("/admin/family-members")
+def admin_family_members():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM family_protection ORDER BY CODE_NO")
+    members = cur.fetchall()
+    conn.close()
+    
+    member_list = []
+    for m in members:
+        member_list.append({
+            'CODE_NO': m[1] if len(m) > 1 else '',
+            'MEMBER_NO': m[2] if len(m) > 2 else '',
+            'FPP_NO': m[3] if len(m) > 3 else '',
+            'NAME': m[4] if len(m) > 4 else '',
+            'CELL_NO': m[5] if len(m) > 5 else '',
+            'ADDRESS': m[6] if len(m) > 6 else '',
+            'DOR': m[7] if len(m) > 7 else '',
+            'ZONE': m[8] if len(m) > 8 else ''
+        })
+    
+    return render_template("admin_family_members.html", members=member_list)
+
+@app.route("/admin/add-family-member", methods=["GET", "POST"])
+def add_family_member():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    error = None
+    message = None
+    
+    if request.method == "POST":
+        code_no = request.form.get("code_no", "").strip()
+        member_no = request.form.get("member_no", "").strip()
+        fpp_no = request.form.get("fpp_no", "").strip()
+        name = request.form.get("name", "").upper()
+        cell_no = request.form.get("cell_no", "")
+        address = request.form.get("address", "").upper()
+        zone = request.form.get("zone", "").upper()
+        dor = request.form.get("dor", "")
+        
+        conn = get_db()
+        cur = conn.cursor()
+        
+        # Check if already exists
+        cur.execute("SELECT CODE_NO FROM family_protection WHERE CODE_NO=?", (code_no,))
+        existing = cur.fetchone()
+        
+        if existing:
+            error = f"Family member with code {code_no} already exists!"
+        else:
+            try:
+                cur.execute("""
+                    INSERT INTO family_protection (CODE_NO, MEMBER_NO, FPP_NO, NAME, CELL_NO, ADDRESS, DOR, ZONE)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, (code_no, member_no, fpp_no, name, cell_no, address, dor, zone))
+                conn.commit()
+                message = f"Family member {name} ({code_no}) added successfully!"
+            except Exception as e:
+                error = f"Error: {e}"
+        
+        conn.close()
+        
+        if message:
+            return redirect(url_for("admin_family_members"))
+    
+    return render_template("admin_add_family.html", error=error, message=message)
+
+@app.route("/admin/delete-family/<code>")
+def delete_family_member(code):
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM family_protection WHERE CODE_NO=?", (code,))
+    conn.commit()
+    conn.close()
+    
+    return redirect(url_for("admin_family_members"))
+
+
+

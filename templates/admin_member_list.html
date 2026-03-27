@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Members{% endblock %}
+
+{% block content %}
+<div style="background-color: #000080; padding: 40px; border-radius: 20px; border: 2px solid #FFD700;">
+    <h2 style="color: white; text-align: center;">Manage Members</h2>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: #000066;">
+            <thead>
+                <tr style="background: #FFD700; color: #000080;">
+                    <th style="padding: 12px;">Code No</th>
+                    <th style="padding: 12px;">Name</th>
+                    <th style="padding: 12px;">Mobile</th>
+                    <th style="padding: 12px;">Address</th>
+                    <th style="padding: 12px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr style="border-bottom: 1px solid #FFD700;">
+                    <td style="padding: 12px; color: white;">{{ member.CODE_NO }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.NAME }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.MOBILE }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.ADDRESS }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/admin/edit/{{ member.CODE_NO }}" style="background: #FFD700; color: #000080; padding: 5px 10px; border-radius: 5px; text-decoration: none;">Edit</a>
+                        <a href="/admin/delete/{{ member.CODE_NO }}" onclick="return confirm('Delete {{ member.NAME }}?')" style="background: #8B0000; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none;">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/admin/dashboard" style="background: #FFD700; color: #000080; padding: 10px 20px; border-radius: 5px; text-decoration: none;">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Family Protection Members{% endblock %}
+
+{% block content %}
+<div style="background-color: #000080; padding: 40px; border-radius: 20px; border: 2px solid #FFD700;">
+    <h2 style="color: white; text-align: center;">Family Protection Members</h2>
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <a href="/admin/add-family-member" style="background: #FFD700; color: #000080; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+            ➕ Add Family Protection Member
+        </a>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: #000066;">
+            <thead>
+                <tr style="background: #FFD700; color: #000080;">
+                    <th style="padding: 12px;">Code No</th>
+                    <th style="padding: 12px;">Member No</th>
+                    <th style="padding: 12px;">FPP No</th>
+                    <th style="padding: 12px;">Name</th>
+                    <th style="padding: 12px;">Cell No</th>
+                    <th style="padding: 12px;">Zone</th>
+                    <th style="padding: 12px;">DOR</th>
+                    <th style="padding: 12px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr style="border-bottom: 1px solid #FFD700;">
+                    <td style="padding: 12px; color: white;">{{ member.CODE_NO }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.MEMBER_NO }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.FPP_NO }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.NAME }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.CELL_NO }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.ZONE }}</td>
+                    <td style="padding: 12px; color: white;">{{ member.DOR }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="/admin/edit-family/{{ member.CODE_NO }}" style="background: #FFD700; color: #000080; padding: 5px 10px; border-radius: 5px; text-decoration: none;">Edit</a>
+                        <a href="/admin/delete-family/{{ member.CODE_NO }}" onclick="return confirm('Delete this family protection member?')" style="background: #8B0000; color: white; padding: 5px 10px; border-radius: 5px; text-decoration: none;">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/admin/dashboard" style="background: #FFD700; color: #000080; padding: 10px 20px; border-radius: 5px; text-decoration: none;">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

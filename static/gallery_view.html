@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JK Bank Pensioners - Gallery</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000080, #000066);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000080;
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            border-bottom: 3px solid #FFD700;
+            padding-bottom: 15px;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .photo {
+            background: linear-gradient(145deg, #000066, #000080);
+            border: 2px solid #FFD700;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .photo:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .photo img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+        }
+        
+        .photo p {
+            color: #FFD700;
+            margin-top: 12px;
+            font-size: 12px;
+            word-break: break-all;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #FFD700;
+            padding: 60px;
+            font-size: 18px;
+            grid-column: 1 / -1;
+        }
+        
+        .loading i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .error {
+            text-align: center;
+            color: #ff6b6b;
+            padding: 60px;
+            font-size: 18px;
+            grid-column: 1 / -1;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #FFD700;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: #00004d;
+            border-radius: 25px;
+            border: 1px solid #FFD700;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background: #FFD700;
+            color: #000080;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+            .photo img {
+                height: 160px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 JK Bank Pensioners Photo Gallery</h1>
+        
+        <div id="gallery" class="gallery">
+            <div class="loading">
+                <i>📷</i>
+                Loading photos...
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+    
+    <script>
+        // Load photos from the API
+        function loadGallery() {
+            fetch('/api/gallery/photos')
+                .then(response => response.json())
+                .then(data => {
+                    const gallery = document.getElementById('gallery');
+                    
+                    if (data.success && data.photos && data.photos.length > 0) {
+                        // Filter out non-image files
+                        const imageFiles = data.photos.filter(photo => 
+                            !photo.filename.endsWith('.txt') && 
+                            !photo.filename.endsWith('.md') &&
+                            !photo.filename.endsWith('.gitkeep')
+                        );
+                        
+                        if (imageFiles.length === 0) {
+                            gallery.innerHTML = '<div class="error">No photos available yet. Check back soon!</div>';
+                            return;
+                        }
+                        
+                        gallery.innerHTML = '';
+                        
+                        imageFiles.forEach(photo => {
+                            const div = document.createElement('div');
+                            div.className = 'photo';
+                            div.onclick = () => window.open(photo.url, '_blank');
+                            div.innerHTML = `
+                                <img src="${photo.url}" alt="${photo.filename}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Crect width=\'100\' height=\'100\' fill=\'%23333\'/%3E%3Ctext x=\'50\' y=\'55\' font-size=\'14\' text-anchor=\'middle\' fill=\'%23FFD700\'%3ENo Image%3C/text%3E%3C/svg%3E'">
+                                <p>${photo.filename}</p>
+                            `;
+                            gallery.appendChild(div);
+                        });
+                    } else {
+                        gallery.innerHTML = '<div class="error">📭 No photos available yet. Check back soon!</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading gallery:', error);
+                    document.getElementById('gallery').innerHTML = '<div class="error">⚠️ Error loading photos. Please try again later.</div>';
+                });
+        }
+        
+        // Load gallery when page loads
+        loadGallery();
+    </script>
+</body>
+</html>

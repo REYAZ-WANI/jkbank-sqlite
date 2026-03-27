@@ -1,221 +1,449 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Membership Form - JK Bank Pensioners</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            padding: 16px;
-            min-height: 100vh;
+{% extends "base.html" %}
+
+{% block title %}Membership Form{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background-color: #000080;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        margin: 20px auto;
+        max-width: 900px;
+        border: 2px solid #FFD700;
+    }
+
+    .form-container h2 {
+        color: white;
+        text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        font-weight: bold;
+        letter-spacing: 3px;
+        border-bottom: 4px solid #FFD700;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+        font-size: 2em;
+        text-align: center;
+        font-family: 'Times New Roman', serif;
+    }
+
+    .form-container h2 i {
+        color: #FFD700;
+        margin-right: 10px;
+    }
+
+    .photo-section {
+        background: linear-gradient(145deg, #000066, #000080);
+        border: 3px solid #FFD700;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .photo-label {
+        color: #FFD700;
+        font-size: 1.1em;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        display: block;
+        letter-spacing: 1px;
+    }
+
+    .photo-preview {
+        width: 150px;
+        height: 150px;
+        margin: 0 auto 15px auto;
+        background: #00004d;
+        border: 3px solid #FFD700;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .photo-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .photo-placeholder {
+        color: #FFD700;
+        font-size: 12px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .photo-placeholder i {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .upload-btn {
+        background: linear-gradient(145deg, #FFD700, #DAA520);
+        color: #000080;
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-weight: bold;
+        display: inline-block;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid white;
+    }
+
+    .upload-btn:hover {
+        background: linear-gradient(145deg, #DAA520, #FFD700);
+        transform: translateY(-2px);
+    }
+
+    .file-input {
+        display: none;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #FFD700;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .required::after {
+        content: "*";
+        color: #ff6b6b;
+        margin-left: 5px;
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 12px 15px;
+        background: linear-gradient(145deg, #00004d, #000066);
+        border: 2px solid #FFD700;
+        border-radius: 10px;
+        font-size: 14px;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    input::placeholder, textarea::placeholder {
+        color: rgba(255, 215, 0, 0.5);
+        font-size: 12px;
+    }
+
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: #FFA500;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        background: #000080;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(145deg, #FFD700, #DAA520);
+        color: #000080;
+        border: none;
+        border-radius: 25px;
+        font-size: 1.1em;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .btn-submit:hover {
+        background: linear-gradient(145deg, #DAA520, #FFD700);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+    }
+
+    .message {
+        padding: 12px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.9em;
+    }
+
+    .message.success {
+        background: #28a745;
+        color: #FFD700;
+        border: 1px solid #FFD700;
+    }
+
+    .message.error {
+        background: #dc3545;
+        color: #FFD700;
+        border: 1px solid #FFD700;
+    }
+
+    .error-hint {
+        color: #ff6b6b;
+        font-size: 11px;
+        margin-top: 5px;
+        display: none;
+    }
+
+    small {
+        color: rgba(255, 215, 0, 0.7);
+        font-size: 10px;
+        display: block;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 768px) {
+        .form-container {
+            padding: 20px;
         }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-        h2 {
-            color: #333;
-            text-align: center;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #555;
-            font-size: 13px;
-        }
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        input[type="file"] {
-            padding: 8px;
-            background: #f8f9fa;
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 15px;
         }
         .photo-preview {
-            margin-top: 10px;
-            text-align: center;
+            width: 120px;
+            height: 120px;
         }
-        .photo-preview img {
-            max-width: 150px;
-            max-height: 150px;
-            border-radius: 8px;
-            border: 2px solid #667eea;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-        button:hover {
-            background: #5a67d8;
-        }
-        .message {
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        .success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        .back-link {
-            display: inline-block;
-            margin-top: 15px;
-            color: #667eea;
-            text-decoration: none;
-            text-align: center;
-            width: 100%;
-        }
-        .required {
-            color: red;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h2>📝 Membership Application Form</h2>
-        
-        <div id="message" style="display: none;"></div>
-        
-        <form id="membershipForm" enctype="multipart/form-data">
-            <div class="form-group">
-                <label>Full Name <span class="required">*</span></label>
-                <input type="text" id="name" required>
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>
+        <i class="fas fa-user-plus"></i> Membership Application
+    </h2>
+
+    <div id="message"></div>
+
+    <!-- Photo Upload Section -->
+    <div class="photo-section">
+        <span class="photo-label"><i class="fas fa-camera"></i> Photo Upload</span>
+        <div class="photo-preview" id="photoPreview">
+            <div class="photo-placeholder">
+                <i class="fas fa-user-circle"></i>
+                <span>No Photo</span>
             </div>
-            
-            <div class="form-group">
-                <label>Code No <span class="required">*</span></label>
-                <input type="text" id="codeNo" placeholder="e.g., 5748 or 005748" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Address <span class="required">*</span></label>
-                <textarea id="address" rows="3" required></textarea>
-            </div>
-            
-            <div class="form-group">
-                <label>Nominee Name <span class="required">*</span></label>
-                <input type="text" id="nomineeName" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Retirement Date <span class="required">*</span></label>
-                <input type="text" id="retirementDate" placeholder="DD-MM-YYYY" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Account Number <span class="required">*</span></label>
-                <input type="text" id="accountNumber" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Upload Photo (Optional)</label>
-                <input type="file" id="photo" accept="image/jpeg,image/png,image/jpg">
-                <div class="photo-preview" id="photoPreview"></div>
-            </div>
-            
-            <button type="submit">Submit Application</button>
-        </form>
-        
-        <br>
-        <a href="/" class="back-link">← Back to Home</a>
+        </div>
+        <label class="upload-btn">
+            <i class="fas fa-upload"></i> Choose Photo
+            <input type="file" id="photo" class="file-input" accept="image/jpeg,image/png,image/jpg">
+        </label>
+        <small>Allowed: JPG, JPEG, PNG (Max: 5MB)</small>
     </div>
 
-    <script>
-        // Photo preview
-        document.getElementById('photo').addEventListener('change', function(e) {
-            const preview = document.getElementById('photoPreview');
-            preview.innerHTML = '';
-            
-            if (this.files && this.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.createElement('img');
-                    img.src = e.target.result;
-                    preview.appendChild(img);
-                };
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
+    <form id="membershipForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required"><i class="fas fa-user"></i> Full Name</label>
+                <input type="text" id="name" placeholder="Enter full name" required>
+            </div>
+            <div class="form-group">
+                <label class="required"><i class="fas fa-qrcode"></i> Code No.</label>
+                <input type="text" id="codeNo" placeholder="6 digits (e.g., 005748)" maxlength="6" required>
+                <small>Format: 6 digits with leading zeros</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required"><i class="fas fa-phone"></i> Mobile Number</label>
+                <input type="tel" id="cellNo" placeholder="10 digits" maxlength="10" pattern="[0-9]{10}" required>
+                <div id="mobileError" class="error-hint">⚠️ Mobile number must be exactly 10 digits</div>
+            </div>
+            <div class="form-group">
+                <label class="required"><i class="fas fa-building"></i> Address</label>
+                <textarea id="address" rows="1" placeholder="Complete postal address" required></textarea>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="required"><i class="fas fa-calendar-alt"></i> Date of Retirement (DOR)</label>
+                <input type="text" id="DOR" placeholder="DD-MM-YYYY (e.g., 25-03-2026)" maxlength="10" required>
+                <div id="dateError" class="error-hint">⚠️ Date must be in DD-MM-YYYY format</div>
+            </div>
+            <div class="form-group">
+                <label class="required"><i class="fas fa-user-friends"></i> Nomination Name</label>
+                <input type="text" id="nomination" placeholder="Nominee name" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="required"><i class="fas fa-university"></i> Pension Account Number</label>
+            <input type="text" id="accountNo" placeholder="16 digits with leading zeros" maxlength="16" pattern="[0-9]{16}" required>
+            <div id="accountError" class="error-hint">⚠️ Account number must be exactly 16 digits</div>
+            <small>Format: Exactly 16 digits (e.g., 0184040400005577)</small>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-paper-plane"></i> Submit Application
+        </button>
+    </form>
+</div>
+
+<script>
+    // Format inputs - numbers only
+    document.getElementById('codeNo').addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    });
+
+    // Mobile number validation
+    const mobileInput = document.getElementById('cellNo');
+    mobileInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+        const errorDiv = document.getElementById('mobileError');
+        if (this.value.length > 0 && this.value.length !== 10) {
+            errorDiv.style.display = 'block';
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    });
+
+    // Account number validation
+    const accountInput = document.getElementById('accountNo');
+    accountInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16);
+        const errorDiv = document.getElementById('accountError');
+        if (this.value.length > 0 && this.value.length !== 16) {
+            errorDiv.style.display = 'block';
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    });
+
+    // Date input with auto-formatting
+    const dateInput = document.getElementById('DOR');
+    dateInput.addEventListener('input', function(e) {
+        let value = this.value.replace(/[^0-9]/g, '');
+        if (value.length >= 2 && value.length < 4) {
+            value = value.slice(0, 2) + '-' + value.slice(2);
+        } else if (value.length >= 4 && value.length < 6) {
+            value = value.slice(0, 2) + '-' + value.slice(2, 4) + '-' + value.slice(4);
+        } else if (value.length >= 6) {
+            value = value.slice(0, 2) + '-' + value.slice(2, 4) + '-' + value.slice(4, 8);
+        }
+        this.value = value;
         
-        document.getElementById('membershipForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData();
-            formData.append('name', document.getElementById('name').value);
-            formData.append('codeNo', document.getElementById('codeNo').value);
-            formData.append('address', document.getElementById('address').value);
-            formData.append('nomineeName', document.getElementById('nomineeName').value);
-            formData.append('retirementDate', document.getElementById('retirementDate').value);
-            formData.append('accountNumber', document.getElementById('accountNumber').value);
-            
-            const photoFile = document.getElementById('photo').files[0];
-            if (photoFile) {
-                formData.append('photo', photoFile);
-            }
-            
-            const messageDiv = document.getElementById('message');
-            messageDiv.style.display = 'block';
-            messageDiv.className = 'message';
-            messageDiv.textContent = 'Submitting...';
-            
-            try {
-                const response = await fetch('/submit-membership', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    messageDiv.className = 'message success';
-                    let msg = data.message + ' Application ID: ' + data.application_id;
-                    if (data.photo_url) {
-                        msg += ' 📸 Photo uploaded';
-                    }
-                    messageDiv.textContent = msg;
-                    document.getElementById('membershipForm').reset();
-                    document.getElementById('photoPreview').innerHTML = '';
-                } else {
-                    messageDiv.className = 'message error';
-                    messageDiv.textContent = data.message || 'Submission failed';
-                }
-            } catch (error) {
-                messageDiv.className = 'message error';
-                messageDiv.textContent = 'Network error: ' + error.message;
-            }
+        const errorDiv = document.getElementById('dateError');
+        const dateRegex = /^\d{2}-\d{2}-\d{4}$/;
+        if (this.value.length > 0 && !dateRegex.test(this.value)) {
+            errorDiv.style.display = 'block';
+        } else {
+            errorDiv.style.display = 'none';
+        }
+    });
+
+    // Uppercase for text inputs
+    const textInputs = ['name', 'address', 'nomination'];
+    textInputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
         });
-    </script>
-</body>
-</html>
+    });
+
+    // Photo preview
+    document.getElementById('photo').addEventListener('change', function(e) {
+        const preview = document.getElementById('photoPreview');
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+            };
+            reader.readAsDataURL(this.files[0]);
+        } else {
+            preview.innerHTML = '<div class="photo-placeholder"><i class="fas fa-user-circle"></i><span>No Photo</span></div>';
+        }
+    });
+
+    // Form submission
+    document.getElementById('membershipForm').onsubmit = async function(e) {
+        e.preventDefault();
+        
+        // Validate mobile number
+        const mobile = document.getElementById('cellNo').value;
+        if (mobile.length !== 10) {
+            document.getElementById('mobileError').style.display = 'block';
+            showMessage('Mobile number must be exactly 10 digits', 'error');
+            return;
+        }
+        
+        // Validate account number
+        const account = document.getElementById('accountNo').value;
+        if (account.length !== 16) {
+            document.getElementById('accountError').style.display = 'block';
+            showMessage('Account number must be exactly 16 digits', 'error');
+            return;
+        }
+        
+        // Validate date format
+        const date = document.getElementById('DOR').value;
+        const dateRegex = /^\d{2}-\d{2}-\d{4}$/;
+        if (!dateRegex.test(date)) {
+            document.getElementById('dateError').style.display = 'block';
+            showMessage('Date must be in DD-MM-YYYY format', 'error');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('name', document.getElementById('name').value);
+        formData.append('codeNo', document.getElementById('codeNo').value);
+        formData.append('cellNo', document.getElementById('cellNo').value);
+        formData.append('address', document.getElementById('address').value);
+        formData.append('dor', document.getElementById('DOR').value);
+        formData.append('nomination', document.getElementById('nomination').value);
+        formData.append('accountNo', document.getElementById('accountNo').value);
+        
+        const photo = document.getElementById('photo').files[0];
+        if (photo) formData.append('photo', photo);
+        
+        showMessage('Submitting application...', 'info');
+        
+        try {
+            const res = await fetch('/submit-membership', { method: 'POST', body: formData });
+            const data = await res.json();
+            
+            if (data.success) {
+                showMessage(data.message + ' Application ID: ' + data.application_id, 'success');
+                document.getElementById('membershipForm').reset();
+                document.getElementById('photoPreview').innerHTML = '<div class="photo-placeholder"><i class="fas fa-user-circle"></i><span>No Photo</span></div>';
+                document.getElementById('mobileError').style.display = 'none';
+                document.getElementById('accountError').style.display = 'none';
+                document.getElementById('dateError').style.display = 'none';
+            } else {
+                showMessage(data.message, 'error');
+            }
+        } catch(err) {
+            showMessage('Network error: ' + err.message, 'error');
+        }
+    };
+    
+    function showMessage(msg, type) {
+        const msgDiv = document.getElementById('message');
+        const bgColor = type === 'success' ? '#28a745' : (type === 'error' ? '#dc3545' : '#00004d');
+        msgDiv.innerHTML = '<div class="message ' + type + '">' + msg + '</div>';
+        setTimeout(() => {
+            msgDiv.innerHTML = '';
+        }, 5000);
+    }
+</script>
+{% endblock %}

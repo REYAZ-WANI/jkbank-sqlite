@@ -704,3 +704,101 @@
     </script>
 </body>
 </html>
+<style>
+/* Mobile Font Improvements for Members Page */
+@media (max-width: 768px) {
+    body {
+        font-size: 16px !important;
+    }
+    
+    .members-container {
+        padding: 15px !important;
+    }
+    
+    .members-container h2 {
+        font-size: 22px !important;
+    }
+    
+    .info-table td {
+        font-size: 14px !important;
+        padding: 10px !important;
+    }
+    
+    .info-table td:first-child {
+        font-size: 12px !important;
+        width: 100px !important;
+    }
+    
+    .search-section label {
+        font-size: 14px !important;
+    }
+    
+    .search-section input {
+        font-size: 14px !important;
+        padding: 8px 12px !important;
+        width: 100% !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .search-section button {
+        font-size: 14px !important;
+        padding: 8px 15px !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+    
+    .result-card {
+        padding: 15px !important;
+    }
+    
+    .member-photo {
+        max-width: 150px !important;
+        max-height: 180px !important;
+    }
+}
+</style>
+    }
+}
+</style>
+
+<script>
+// Add admin controls to member display
+function addAdminControls(memberCode, memberName) {
+    if (isAdmin) {
+        return `
+            <div style="margin-top: 10px; display: flex; gap: 10px; justify-content: center;">
+                <a href="/admin/edit/${memberCode}" style="background: #FFD700; color: #000080; padding: 5px 10px; border-radius: 5px; text-decoration: none; font-size: 12px;">
+                    ✏️ Edit
+                </a>
+                <button onclick="deleteMember('${memberCode}', '${memberName}')" style="background: #8B0000; color: white; padding: 5px 10px; border-radius: 5px; border: none; cursor: pointer; font-size: 12px;">
+                    ❌ Delete
+                </button>
+            </div>
+        `;
+    }
+    return '';
+}
+
+// Add delete function
+function deleteMember(code, name) {
+    if (confirm(`Are you sure you want to delete member: ${name} (${code})?`)) {
+        fetch(`/admin/delete/${code}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Member deleted successfully!');
+                location.reload(); // Reload to refresh the list
+            } else {
+                alert('Error deleting member');
+            }
+        })
+        .catch(error => {
+            alert('Network error: ' + error.message);
+        });
+    }
+}
+</script>

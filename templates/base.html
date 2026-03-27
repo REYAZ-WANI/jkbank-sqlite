@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JK Bank Pensioners Association - {% block title %}Home{% endblock %}</title>
     
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
-    <!-- Custom CSS -->
     <style>
         * {
             margin: 0;
@@ -25,12 +25,11 @@
             min-height: 100vh;
         }
         
-        /* Header Styles */
+        /* Header */
         .header {
-            background: linear-gradient(135deg, #000080 0%, #000066 100%); /* Navy Blue */
+            background: linear-gradient(135deg, #000080 0%, #000066 100%);
             color: white;
             padding: 1rem 0;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
         
         .header-content {
@@ -50,8 +49,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            border: 3px solid #FFD700; /* Gold border */
+            border: 3px solid #FFD700;
             overflow: hidden;
         }
         
@@ -59,21 +57,17 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 50%;
         }
         
         .header-text h1 {
             font-size: 24px;
             font-weight: 600;
-            margin-bottom: 5px;
-            color: #FFD700; /* Gold */
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #FFD700;
         }
         
         .header-text p {
             font-size: 14px;
             opacity: 0.9;
-            color: white;
         }
         
         /* Navigation */
@@ -95,34 +89,27 @@
             display: flex;
             list-style: none;
             gap: 10px;
-            overflow-x: auto;
             padding: 10px 0;
             margin: 0;
             justify-content: flex-end;
+            flex-wrap: wrap;
         }
         
         .nav-menu li a {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 10px 20px;
+            padding: 8px 15px;
             color: #555;
             text-decoration: none;
             font-weight: 500;
             border-radius: 30px;
             transition: all 0.3s ease;
-            white-space: nowrap;
-        }
-        
-        .nav-menu li a i {
-            font-size: 18px;
         }
         
         .nav-menu li a:hover {
             background: linear-gradient(135deg, #000080 0%, #000066 100%);
             color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0,0,128,0.4);
         }
         
         .nav-menu li a.active {
@@ -130,26 +117,10 @@
             color: white;
         }
         
-        /* Special styling for Trust Members link */
         .nav-menu li a.trust-link {
             background: #000080;
             color: white;
             border: 2px solid #FFD700;
-        }
-        
-        .nav-menu li a.trust-link i {
-            color: #FFD700;
-        }
-        
-        .nav-menu li a.trust-link:hover {
-            background: #000066;
-            color: #FFD700;
-        }
-        
-        .nav-menu li a.trust-link.active {
-            background: #000066;
-            color: #FFD700;
-            border-color: white;
         }
         
         /* Main Content */
@@ -161,7 +132,7 @@
         
         /* Footer */
         .footer {
-            background: linear-gradient(135deg, #000080 0%, #000066 100%); /* Navy Blue */
+            background: linear-gradient(135deg, #000080 0%, #000066 100%);
             color: white;
             padding: 40px 0 20px;
             margin-top: 60px;
@@ -177,12 +148,9 @@
         }
         
         .footer-section h3 {
+            color: #FFD700;
             margin-bottom: 20px;
             font-size: 18px;
-            border-bottom: 2px solid #FFD700; /* Gold */
-            padding-bottom: 10px;
-            display: inline-block;
-            color: #FFD700;
         }
         
         .footer-section p, .footer-section a {
@@ -190,42 +158,10 @@
             text-decoration: none;
             line-height: 1.8;
             display: block;
-            margin-bottom: 10px;
         }
         
         .footer-section a:hover {
             color: #FFD700;
-            transform: translateX(5px);
-        }
-        
-        .footer-section i {
-            margin-right: 10px;
-            color: #FFD700;
-        }
-        
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .social-links a {
-            width: 40px;
-            height: 40px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-            color: white;
-            border: 1px solid #FFD700;
-        }
-        
-        .social-links a:hover {
-            background: #FFD700;
-            color: #000080;
-            transform: translateY(-5px);
         }
         
         .copyright {
@@ -233,73 +169,21 @@
             margin-top: 40px;
             padding-top: 20px;
             border-top: 1px solid rgba(255,215,0,0.3);
-            font-size: 14px;
-            color: #bdc3c7;
         }
         
-        .copyright i {
-            color: #FFD700;
-        }
-        
-        /* Flash Messages */
-        .flash-messages {
-            max-width: 1200px;
-            margin: 20px auto;
-            padding: 0 20px;
-        }
-        
-        .flash-message {
-            padding: 15px 20px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            animation: slideIn 0.5s ease-out;
-            border-left: 5px solid;
-        }
-        
-        .flash-message.success {
-            background: #d4edda;
-            color: #155724;
-            border-left-color: #FFD700;
-        }
-        
-        .flash-message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border-left-color: #000080;
-        }
-        
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        /* Responsive Design */
         @media (max-width: 768px) {
             .header-content {
                 flex-direction: column;
                 text-align: center;
             }
-            
             .nav-menu {
                 justify-content: flex-start;
             }
-            
-            .footer-content {
-                grid-template-columns: 1fr;
-            }
         }
     </style>
-    
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Header -->
     <header class="header">
         <div class="header-content">
             <div class="logo">
@@ -312,86 +196,53 @@
         </div>
     </header>
     
-    <!-- Navigation -->
     <nav class="nav-bar">
         <div class="nav-container">
             <ul class="nav-menu">
-                <li><a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' else '' }}"><i class="fas fa-home"></i> Home</a></li>
-                <li><a href="{{ url_for('members') }}" class="{{ 'active' if request.endpoint == 'members' else '' }}"><i class="fas fa-users"></i> Members</a></li>
-                <li><a href="{{ url_for('family_protection') }}" class="{{ 'active' if request.endpoint == 'family_protection' else '' }}"><i class="fas fa-shield-alt"></i> Family Protection</a></li>
-                <li><a href="{{ url_for('trust_members') }}" class="trust-link {{ 'active' if request.endpoint == 'trust_members' else '' }}"><i class="fas fa-hand-holding-heart"></i> Trust Members</a></li>
-                <li><a href="{{ url_for('documents') }}" class="{{ 'active' if request.endpoint == 'documents' else '' }}"><i class="fas fa-file-alt"></i> Documents</a></li>
-                <li><a href="{{ url_for('membership_form') }}" class="{{ 'active' if request.endpoint == 'membership_form' else '' }}"><i class="fas fa-edit"></i> Membership Form</a></li>
-                <li><a href="{{ url_for('search') }}" class="{{ 'active' if request.endpoint == 'search' else '' }}"><i class="fas fa-search"></i> Search Member</a></li>
-                <li><a href="{{ url_for('contact') }}" class="{{ 'active' if request.endpoint == 'contact' else '' }}"><i class="fas fa-envelope"></i> Contact</a></li>
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('members') }}">Members</a></li>
+                <li><a href="{{ url_for('family_protection') }}">Family Protection</a></li>
+                <li><a href="{{ url_for('membership_form') }}">Membership Form</a></li>
+                <li><a href="{{ url_for('trust_members') }}" class="trust-link">Trust Members</a></li>
+                <li><a href="{{ url_for('photo_gallery') }}">Gallery</a></li>
+                <li><a href="{{ url_for('documents') }}">Documents</a></li>
+                <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                {% if session.get('admin') %}
+                <li><a href="{{ url_for('admin_dashboard') }}">Admin Panel</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                {% endif %}
             </ul>
         </div>
     </nav>
     
-    <!-- Flash Messages -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flash-messages">
-                {% for category, message in messages %}
-                    <div class="flash-message {{ category }}">
-                        <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }}"></i>
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-    {% endwith %}
-    
-    <!-- Main Content -->
     <main class="main-content">
         {% block content %}{% endblock %}
     </main>
     
-    <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-section">
                 <h3>About Us</h3>
-                <p>JK Bank Pensioners Association is dedicated to the welfare of retired bank employees and their families.</p>
-                <div class="social-links">
-                    <a href="#"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#"><i class="fab fa-twitter"></i></a>
-                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fab fa-youtube"></i></a>
-                </div>
+                <p>JK Bank Pensioners Association dedicated to the welfare of retired bank employees and their families.</p>
             </div>
-            
             <div class="footer-section">
                 <h3>Quick Links</h3>
                 <a href="{{ url_for('members') }}"><i class="fas fa-chevron-right"></i> Member Directory</a>
-                <a href="{{ url_for('trust_members') }}"><i class="fas fa-chevron-right"></i> Trust Members</a>
                 <a href="{{ url_for('documents') }}"><i class="fas fa-chevron-right"></i> Important Documents</a>
-                <a href="{{ url_for('membership_form') }}"><i class="fas fa-chevron-right"></i> Join Association</a>
             </div>
-            
             <div class="footer-section">
                 <h3>Contact Info</h3>
                 <p><i class="fas fa-map-marker-alt"></i> Zaldagar Srinagar, J&K</p>
-                <p><i class="fas fa-phone"></i> +91 194 1234567</p>
                 <p><i class="fas fa-envelope"></i> jkbp.association@yahoo.com</p>
-                <p><i class="fas fa-clock"></i> Mon & Wed: 11 AM - 2 PM</p>
-            </div>
-            
-            <div class="footer-section">
-                <h3>Newsletter</h3>
-                <p>Subscribe for updates</p>
-                <form style="margin-top: 10px;">
-                    <input type="email" placeholder="Your Email" style="padding: 8px; width: 100%; margin-bottom: 10px; border-radius: 5px; border: none;">
-                    <button style="background: #FFD700; color: #000080; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Subscribe</button>
-                </form>
+                <p><i class="fas fa-phone"></i> +91 194 1234567</p>
             </div>
         </div>
-        
         <div class="copyright">
-            <p>&copy; 2026 JK Bank Pensioners Association. All rights reserved. | Designed with <i class="fas fa-heart"></i> for our members</p>
+            <p>&copy; 2026 JK Bank Pensioners Association. All rights reserved. | Designed with <i class="fas fa-heart"></i> Love from Reyaz Wani</p>
         </div>
     </footer>
     
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

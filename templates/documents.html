@@ -1,127 +1,411 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documents - JK Bank Pensioners</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .container {
-            max-width: 900px;
-            margin: auto;
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        }
-        h2 {
-            color: #333;
-            border-bottom: 3px solid #667eea;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        .doc-list {
-            list-style: none;
-            padding: 0;
-        }
-        .doc-item {
-            background: #f8f9fa;
-            margin: 10px 0;
-            padding: 15px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .doc-name {
-            font-size: 14px;
-            font-weight: 500;
-            word-break: break-word;
-        }
-        .btn {
-            padding: 6px 12px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 500;
-        }
-        .btn-download {
-            background: #667eea;
-            color: white;
-        }
-        .btn-download:hover {
-            background: #5a67d8;
-        }
-        .btn-delete {
-            background: #dc3545;
-            color: white;
-            margin-left: 8px;
-        }
-        .btn-upload {
-            background: #28a745;
-            color: white;
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            text-decoration: none;
-            border-radius: 8px;
-        }
-        .empty-msg {
-            text-align: center;
-            color: #666;
-            padding: 40px;
-            font-size: 16px;
-        }
-        .back-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #667eea;
-            text-decoration: none;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h2>📄 Documents</h2>
-        
-        {% if files %}
-            <ul class="doc-list">
-            {% for file in files %}
-                <li class="doc-item">
-                    <span class="doc-name">📄 {{ file }}</span>
-                    <div>
-                        <a href="/download/{{ file }}" class="btn btn-download">Download</a>
-                        {% if is_admin %}
-                        <form action="/delete/{{ file }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete this document?')">
-                            <button type="submit" class="btn btn-delete">Delete</button>
-                        </form>
-                        {% endif %}
-                    </div>
-                </li>
-            {% endfor %}
-            </ul>
+{% extends "base.html" %}
+
+{% block title %}Documents{% endblock %}
+
+{% block extra_css %}
+<style>
+    .documents-container {
+        background-color: #000080;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        margin: 20px auto;
+        max-width: 1200px;
+        border: 2px solid #FFD700;
+    }
+
+    .documents-container h2 {
+        color: white;
+        text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        font-weight: bold;
+        letter-spacing: 3px;
+        border-bottom: 4px solid #FFD700;
+        padding-bottom: 20px;
+        margin-bottom: 40px;
+        text-transform: uppercase;
+        font-size: 2.5em;
+        text-align: center;
+        font-family: 'Times New Roman', serif;
+    }
+
+    .admin-status {
+        padding: 15px;
+        text-align: center;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .admin-status.admin {
+        background: #8B0000;
+        color: #FFD700;
+        border: 2px solid #FFD700;
+    }
+
+    .admin-status.user {
+        background: #000066;
+        color: #FFD700;
+        border: 2px solid #FFD700;
+    }
+
+    .document-card {
+        background: linear-gradient(145deg, #000066, #000080);
+        border: 3px solid #FFD700;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 8px 8px 15px rgba(0,0,0,0.6);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .document-icon {
+        font-size: 3em;
+        color: #FFD700;
+        min-width: 60px;
+        text-align: center;
+    }
+
+    .document-info {
+        flex: 2;
+        min-width: 200px;
+    }
+
+    .document-info h4 {
+        color: #FFD700;
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 8px;
+        word-break: break-all;
+    }
+
+    .document-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-view {
+        background: linear-gradient(145deg, #FFD700, #DAA520);
+        color: #000080;
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid white;
+        cursor: pointer;
+    }
+
+    .btn-view:hover {
+        background: linear-gradient(145deg, #DAA520, #FFD700);
+        transform: translateY(-2px);
+    }
+
+    .btn-download {
+        background: linear-gradient(145deg, #FFD700, #DAA520);
+        color: #000080;
+        padding: 10px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid white;
+        cursor: pointer;
+    }
+
+    .btn-download:hover {
+        background: linear-gradient(145deg, #DAA520, #FFD700);
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background: linear-gradient(145deg, #8B0000, #A52A2A);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid #FFD700;
+        cursor: pointer;
+    }
+
+    .btn-delete:hover {
+        background: linear-gradient(145deg, #A52A2A, #8B0000);
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: linear-gradient(145deg, #000066, #000080);
+        border-radius: 15px;
+        border: 3px solid #FFD700;
+    }
+
+    .empty-state i {
+        font-size: 4em;
+        color: #FFD700;
+        margin-bottom: 20px;
+    }
+
+    .empty-state p {
+        color: white;
+        font-size: 1.2em;
+    }
+
+    /* Screenshot Protection Overlay */
+    .document-viewer-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.9);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .document-viewer {
+        background: white;
+        width: 90%;
+        height: 90%;
+        border-radius: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .document-viewer iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .close-viewer {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        background: #8B0000;
+        color: white;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        z-index: 10001;
+    }
+
+    .close-viewer:hover {
+        background: #A52A2A;
+    }
+
+    .screenshot-warning {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        background: rgba(139,0,0,0.9);
+        color: #FFD700;
+        padding: 5px;
+        font-size: 12px;
+        z-index: 10001;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="documents-container">
+    <h2>
+        <i class="fas fa-file-alt"></i> Documents & Resources
+    </h2>
+
+    <!-- Admin Status Indicator -->
+    <div class="admin-status {% if session.get('admin') %}admin{% else %}user{% endif %}">
+        {% if session.get('admin') %}
+        🔐 <strong>ADMIN MODE ACTIVE</strong> - Full access (download + delete)
         {% else %}
-            <div class="empty-msg">
-                📂 No documents uploaded yet.
-            </div>
+        👤 <strong>NORMAL USER MODE</strong> - View only (screenshot protected)
         {% endif %}
-        
-        {% if is_admin %}
-        <a href="/upload" class="btn-upload">➕ Upload New Document</a>
-        {% endif %}
-        
-        <br>
-        <a href="/" class="back-link">← Back to Home</a>
     </div>
-</body>
-</html>
+
+    {% if files %}
+        <div class="documents-list">
+            {% for file in files %}
+            <div class="document-card" data-filename="{{ file }}">
+                <div class="document-icon">
+                    {% set ext = file.split('.')[-1].lower() %}
+                    {% if ext in ['pdf'] %}
+                        <i class="fas fa-file-pdf"></i>
+                    {% elif ext in ['doc', 'docx'] %}
+                        <i class="fas fa-file-word"></i>
+                    {% elif ext in ['xls', 'xlsx'] %}
+                        <i class="fas fa-file-excel"></i>
+                    {% else %}
+                        <i class="fas fa-file-alt"></i>
+                    {% endif %}
+                </div>
+                <div class="document-info">
+                    <h4>{{ file }}</h4>
+                    <small style="color: #FFD700;">{{ ext.upper() }} file</small>
+                </div>
+                <div class="document-actions">
+                    {% if session.get('admin') %}
+                    <a href="{{ url_for('download_document', filename=file) }}" class="btn-download" download>
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    {% endif %}
+                    <button onclick="viewDocument('{{ file }}')" class="btn-view">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    {% if session.get('admin') %}
+                    <button onclick="deleteDocument('{{ file }}', this)" class="btn-delete">
+                        <i class="fas fa-trash-alt"></i> Delete
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>No documents available at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Document Viewer Modal with Screenshot Protection -->
+<div id="documentViewer" class="document-viewer-overlay" onclick="closeViewer(event)">
+    <div class="document-viewer">
+        <button class="close-viewer" onclick="closeViewer()">✕</button>
+        <iframe id="documentIframe" src=""></iframe>
+        <div class="screenshot-warning">
+            ⚠️ This document is protected. Screenshots and downloads are disabled for security.
+        </div>
+    </div>
+</div>
+
+<script>
+// Screenshot protection: disable right-click, print, and keyboard shortcuts
+document.addEventListener('contextmenu', function(e) {
+    if (document.getElementById('documentViewer').style.display === 'flex') {
+        e.preventDefault();
+        alert('Right-click is disabled to protect sensitive documents.');
+        return false;
+    }
+});
+
+// Disable print, save, and screenshot shortcuts
+document.addEventListener('keydown', function(e) {
+    if (document.getElementById('documentViewer').style.display === 'flex') {
+        // Disable Ctrl+P, Ctrl+S, Ctrl+Shift+S, Print Screen
+        if ((e.ctrlKey && (e.key === 'p' || e.key === 's' || e.key === 'P' || e.key === 'S')) ||
+            (e.ctrlKey && e.shiftKey && e.key === 's') ||
+            e.key === 'PrintScreen') {
+            e.preventDefault();
+            alert('Printing and screenshots are disabled to protect sensitive documents.');
+            return false;
+        }
+    }
+});
+
+// Disable Print Screen key
+window.addEventListener('keyup', function(e) {
+    if (e.key === 'PrintScreen') {
+        if (document.getElementById('documentViewer').style.display === 'flex') {
+            alert('Screenshots are disabled for this document.');
+        }
+    }
+});
+
+function viewDocument(filename) {
+    const viewer = document.getElementById('documentViewer');
+    const iframe = document.getElementById('documentIframe');
+    const fileUrl = "{{ url_for('download_document', filename='') }}" + filename;
+    
+    iframe.src = fileUrl;
+    viewer.style.display = 'flex';
+    
+    // Prevent body scroll when viewer is open
+    document.body.style.overflow = 'hidden';
+    
+    // Attempt to disable printing via iframe (for PDFs)
+    iframe.onload = function() {
+        try {
+            iframe.contentWindow.document.execCommand('SaveAs', false, null);
+        } catch(e) {
+            // Silently fail
+        }
+    };
+}
+
+function closeViewer(event) {
+    if (event && event.target !== document.getElementById('documentViewer') && event.target.className !== 'close-viewer') {
+        return;
+    }
+    const viewer = document.getElementById('documentViewer');
+    const iframe = document.getElementById('documentIframe');
+    
+    viewer.style.display = 'none';
+    iframe.src = '';
+    document.body.style.overflow = 'auto';
+}
+
+function deleteDocument(filename, buttonElement) {
+    if (confirm(`⚠️ Are you sure you want to delete "${filename}"?\n\nThis action cannot be undone!`)) {
+        buttonElement.disabled = true;
+        buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        
+        fetch(`/delete/${encodeURIComponent(filename)}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const card = buttonElement.closest('.document-card');
+                card.style.opacity = '0.5';
+                setTimeout(() => card.remove(), 300);
+                
+                const msg = document.createElement('div');
+                msg.style.cssText = 'position:fixed;top:20px;right:20px;background:#28a745;color:white;padding:12px 20px;border-radius:8px;z-index:9999';
+                msg.innerHTML = '<i class="fas fa-check-circle"></i> Document deleted!';
+                document.body.appendChild(msg);
+                setTimeout(() => msg.remove(), 2000);
+                
+                if (document.querySelectorAll('.document-card').length === 0) {
+                    location.reload();
+                }
+            } else {
+                alert('Error: ' + (data.message || 'Could not delete file'));
+                buttonElement.disabled = false;
+                buttonElement.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+            }
+        })
+        .catch(error => {
+            alert('Network error: ' + error.message);
+            buttonElement.disabled = false;
+            buttonElement.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+        });
+    }
+}
+</script>
+{% endblock %}
