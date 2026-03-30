@@ -503,6 +503,10 @@
                         <td id="dor"></td>
                     </tr>
                     <tr>
+                        <td>NOMINATION</td>
+                        <td id="nomination" style="white-space: pre-wrap;"></td>
+                    </tr>
+                    <tr>
                         <td>📍 ZONE</td>
                         <td id="zone"></td>
                     </tr>
@@ -595,6 +599,7 @@
                         document.getElementById('address').textContent = data.address || 'N/A';
                         // Format DOR before displaying
                         document.getElementById('dor').textContent = formatDOR(data.dor || 'N/A');
+                        document.getElementById('nomination').textContent = data.nomination || 'Nomination not Recorded';
                         document.getElementById('zone').textContent = data.zone || 'N/A';
                         
                         // Handle photo

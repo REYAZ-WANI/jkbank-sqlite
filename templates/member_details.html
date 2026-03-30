@@ -3,52 +3,126 @@
 {% block title %}Member Details{% endblock %}
 
 {% block content %}
-<div style="background-color: #000080; padding: 40px; border-radius: 20px; border: 2px solid #FFD700;">
-    <h2 style="color: white; text-align: center;">Member Details</h2>
-    
-    <div style="background: linear-gradient(145deg, #000066, #000080); border: 2px solid #FFD700; border-radius: 15px; padding: 30px;">
-        <table style="width: 100%; border-collapse: collapse;">
+<h1 style="color:red;">TEST</h1>   <!-- ADD HERE -->
+
+<style>
+
+    .member-container {
+        font-size: 0.7rem;
+        font-family: "Arial Narrow", Arial, sans-serif;
+    }
+
+    .member-container h2 {
+        font-size: 1.4rem;
+        color: white;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    /* IMPORTANT FIX */
+    .member-container table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+
+    .member-container table td {
+        font-size: 0.45rem; /* slightly improved for mobile */
+        padding:5px 6px;
+        font-family: "Arial Narrow", Arial, sans-serif;
+    }
+
+    /* Label column */
+    .label-col {
+        width: 22%;
+        color: #FFD700;
+        white-space: nowrap;
+    }
+
+    /* VALUE COLUMN (FIXED) */
+    .value-col {
+        width: 78%;
+        color: white;
+        word-break: keep-all;
+    }
+
+    .back-button {
+        font-size: 0.7rem;
+        padding: 6px 12px;
+        font-family: "Arial Narrow", Arial, sans-serif;
+        background: #FFD700;
+        color: #000080;
+        border-radius: 25px;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+
+<div class="member-container"
+     style="background-color: #000080; padding: 20px; border-radius: 20px; border: 2px solid #FFD700;">
+
+    <h2>Member Details</h2>
+
+    <div style="background: linear-gradient(145deg, #000066, #000080);
+                border: 2px solid #FFD700;
+                border-radius: 15px;
+                padding: 15px;">
+
+        <table>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold; width: 30%;">CODE NO</td>
-                <td style="padding: 12px; color: white;">{{ member.get('CODE_NO', 'N/A') }}</td>
+                <td class="label-col">CODE NO</td>
+                <td class="value-col">{{ member.get('CODE_NO', 'N/A') }}</td>
             </tr>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">NAME</td>
-                <td style="padding: 12px; color: white;">{{ member.get('NAME', 'N/A') }}</td>
+                <td class="label-col">NAME</td>
+                <td class="value-col">{{ member.get('NAME', 'N/A') }}</td>
             </tr>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">MEMBER NO</td>
-                <td style="padding: 12px; color: white;">{{ member.get('MEMBER_NO', 'N/A') }}</td>
+                <td class="label-col">MEMBER NO</td>
+                <td class="value-col">{{ member.get('MEMBER_NO', 'N/A') }}</td>
             </tr>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">FPP NO</td>
-                <td style="padding: 12px; color: white;">{{ member.get('FPP_NO', 'N/A') }}</td>
+                <td class="label-col">FPP NO</td>
+                <td class="value-col">{{ member.get('FPP_NO', 'N/A') }}</td>
             </tr>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">ADDRESS</td>
-                <td style="padding: 12px; color: white;">{{ member.get('ADDRESS', 'N/A') }}</td>
+                <td class="label-col">ADDRESS</td>
+                <td class="value-col">{{ member.get('ADDRESS', 'N/A') }}</td>
             </tr>
+
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">MOBILE / CELL</td>
-                <td style="padding: 12px; color: white;">{{ member.get('MOBILE', member.get('CELL_NO', 'N/A')) }}</td>
+                <td class="label-col">MOBILE / CELL</td>
+                <td class="value-col">
+                    {{ member.get('MOBILE', member.get('CELL_NO', 'N/A')) }}
+                </td>
             </tr>
+
             {% if member.get('DOR') %}
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">DATE OF RETIREMENT</td>
-                <td style="padding: 12px; color: white;">{{ member.get('DOR', 'N/A') }}</td>
+                <td class="label-col">DATE OF RETIREMENT</td>
+                <td class="value-col">{{ member.get('DOR', 'N/A') }}</td>
             </tr>
             {% endif %}
+
             {% if member.get('ZONE') %}
             <tr style="border-bottom: 1px solid #FFD700;">
-                <td style="padding: 12px; color: #FFD700; font-weight: bold;">ZONE</td>
-                <td style="padding: 12px; color: white;">{{ member.get('ZONE', 'N/A') }}</td>
+                <td class="label-col">ZONE</td>
+                <td class="value-col">{{ member.get('ZONE', 'N/A') }}</td>
             </tr>
             {% endif %}
+
         </table>
-        
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="/members" style="background: #FFD700; color: #000080; padding: 10px 20px; border-radius: 25px; text-decoration: none;">Back to Members</a>
+
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="/members" class="back-button">Back to Members</a>
         </div>
+
     </div>
 </div>
+
 {% endblock %}

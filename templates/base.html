@@ -25,7 +25,7 @@
             min-height: 100vh;
         }
         
-        /* Header */
+        /* Header - Original gradient + logo */
         .header {
             background: linear-gradient(135deg, #000080 0%, #000066 100%);
             color: white;
@@ -59,18 +59,26 @@
             object-fit: cover;
         }
         
+        .header-text {
+            flex: 1;
+            text-align: center;
+        }
+        
         .header-text h1 {
-            font-size: 24px;
-            font-weight: 600;
-            color: #FFD700;
+            font-size: 28.8px;
+            font-weight: 700;
+            font-family: 'Aptos', 'Aptos Body', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            margin: 0;
         }
         
         .header-text p {
             font-size: 14px;
             opacity: 0.9;
+            margin-top: 5px;
         }
         
-        /* Navigation */
+        /* Navigation - Original sticky bar */
         .nav-bar {
             background: white;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
@@ -130,7 +138,7 @@
             padding: 0 20px;
         }
         
-        /* Footer */
+        /* Footer - Original grid + copyright */
         .footer {
             background: linear-gradient(135deg, #000080 0%, #000066 100%);
             color: white;
@@ -176,6 +184,9 @@
                 flex-direction: column;
                 text-align: center;
             }
+            .header-text {
+                text-align: center;
+            }
             .nav-menu {
                 justify-content: flex-start;
             }
@@ -199,17 +210,19 @@
     <nav class="nav-bar">
         <div class="nav-container">
             <ul class="nav-menu">
-                <li><a href="{{ url_for('home') }}">Home</a></li>
-                <li><a href="{{ url_for('members') }}">Members</a></li>
-                <li><a href="{{ url_for('family_protection') }}">Family Protection</a></li>
-                <li><a href="{{ url_for('membership_form') }}">Membership Form</a></li>
-                <li><a href="{{ url_for('trust_members') }}" class="trust-link">Trust Members</a></li>
-                <li><a href="{{ url_for('photo_gallery') }}">Gallery</a></li>
-                <li><a href="{{ url_for('documents') }}">Documents</a></li>
-                <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                <li><a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="{{ url_for('members') }}"><i class="fas fa-users"></i> Members</a></li>
+                <li><a href="{{ url_for('family_protection') }}"><i class="fas fa-shield-alt"></i> Family Protection</a></li>
+                <li><a href="{{ url_for('membership_form') }}"><i class="fas fa-edit"></i> Membership Form</a></li>
+                <li><a href="{{ url_for('trust_members') }}" class="trust-link"><i class="fas fa-user-tie"></i> Trust Members</a></li>
+                <li><a href="{{ url_for('photo_gallery') }}"><i class="fas fa-images"></i> Gallery</a></li>
+                <li><a href="{{ url_for('documents') }}"><i class="fas fa-file-alt"></i> Documents</a></li>
+                <li><a href="{{ url_for('contact') }}"><i class="fas fa-envelope"></i> Contact</a></li>
                 {% if session.get('admin') %}
-                <li><a href="{{ url_for('admin_dashboard') }}">Admin Panel</a></li>
-                <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-lock"></i> Admin Panel</a></li>
+                <li><a href="/admin/urgent"><i class="fas fa-bullhorn"></i> Urgent</a></li>
+                {% else %}
+                <li><a href="{{ url_for('admin_login') }}"><i class="fas fa-lock"></i> Admin</a></li>
                 {% endif %}
             </ul>
         </div>

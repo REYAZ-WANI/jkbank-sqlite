@@ -15,35 +15,163 @@
     }
     
     .hero-section h1 {
-        font-size: 2.5em;
+        font-family: 'Aptos', 'Aptos (Body)', 'Segoe UI', system-ui, sans-serif;
         font-weight: bold;
-        color: #FFD700;
+        font-size: 3.25em;
+        color: white;
         margin-bottom: 20px;
     }
     
-    .stats-card {
+    /* Stats and urgent message container - side by side */
+    .stats-urgent-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        margin-bottom: 40px;
+        align-items: stretch;
+    }
+    
+    .stats-table-wrapper {
+        flex: 1.2;
+        min-width: 280px;
+    }
+    
+    .urgent-message-box {
+        flex: 2;
+        background: linear-gradient(135deg, #8B0000, #5C0000);
+        border: 3px solid #FFD700;
+        border-radius: 15px;
+        padding: 20px 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: transform 0.2s ease;
+    }
+    
+    .urgent-message-box:hover {
+        transform: scale(1.01);
+    }
+    
+    .urgent-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #FFD700;
+        padding-bottom: 10px;
+    }
+    
+    .urgent-header .urgent-icon {
+        font-size: 2.2em;
+        animation: pulse 1.5s infinite;
+    }
+    
+    .urgent-header h3 {
+        font-family: 'Cascadia Code', 'Cascadia Code PL', monospace;
+        font-weight: bold;
+        font-size: 1.6em;
+        color: #FFD700;
+        margin: 0;
+        letter-spacing: 1px;
+    }
+    
+    .urgent-message-content {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-size: 1.2em;
+        color: white;
+        line-height: 1.5;
+    }
+    
+    .urgent-message-content p {
+        margin: 10px 0;
+    }
+    
+    .urgent-message-content .message-date {
+        font-size: 0.85em;
+        color: #FFD700;
+        margin-top: 15px;
+        text-align: right;
+        font-style: italic;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1);}
+        50% { opacity: 0.7; transform: scale(1.05);}
+        100% { opacity: 1; transform: scale(1);}
+    }
+    
+    /* Statistics table styling - left aligned */
+    .stats-table {
+        width: 100%;
         background: linear-gradient(145deg, #000066, #000080);
+        border: 3px solid #FFD700;
+        border-radius: 15px;
+        border-collapse: collapse;
+        height: 100%;
+    }
+    
+    .stats-table td, .stats-table th {
+        padding: 12px 20px;
+        border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+        color: white;
+    }
+    
+    .stats-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .stats-number {
+        font-size: 1.95em;
+        font-weight: bold;
+        color: #FFD700;
+        text-align: right;
+    }
+    
+    .stats-label {
+        font-family: 'Cascadia Code', 'Cascadia Code PL', 'Fira Code', monospace;
+        font-weight: bold;
+        font-size: 1.17em;
+        text-align: left;
+        letter-spacing: 0.5px;
+        color: white;
+    }
+    
+    /* New style for contact & important links boxes - deep sky blue background, dark maroon text */
+    .contact-card {
+        background: deepskyblue;  /* #00BFFF */
         border: 3px solid #FFD700;
         border-radius: 15px;
         padding: 30px;
         text-align: center;
         transition: transform 0.3s ease;
+        color: #5C0000;  /* dark maroon for text */
     }
     
-    .stats-card:hover {
+    .contact-card:hover {
         transform: translateY(-5px);
     }
     
-    .stats-card h3 {
-        color: #FFD700;
-        font-size: 3em;
+    .contact-card h4 {
+        color: #5C0000 !important;
+        margin-bottom: 20px;
         font-weight: bold;
+    }
+    
+    .contact-card p {
+        color: #5C0000;
+        font-size: 1.1em;
         margin-bottom: 10px;
     }
     
-    .stats-card p {
-        color: white;
-        font-size: 1.2em;
+    .contact-card a {
+        color: #5C0000;
+        text-decoration: underline;
+        font-weight: bold;
+    }
+    
+    .contact-card a:hover {
+        color: #FFD700;
     }
     
     .feature-card {
@@ -86,7 +214,7 @@
     }
     
     .section-header h2 {
-        color: white;
+        color: #5C0000;
         font-size: 2em;
         border-bottom: 3px solid #FFD700;
         display: inline-block;
@@ -111,16 +239,31 @@
     }
     
     @media (max-width: 768px) {
-        .hero-section h1 {
-            font-size: 1.8em;
+        .stats-urgent-container {
+            flex-direction: column;
         }
-        .stats-card h3 {
-            font-size: 2em;
+        .hero-section h1 {
+            font-size: 2.6em;
+        }
+        .stats-label {
+            font-size: 1em;
+        }
+        .stats-number {
+            font-size: 1.6em;
+        }
+        .urgent-header h3 {
+            font-size: 1.3em;
+        }
+        .urgent-message-content {
+            font-size: 1em;
         }
         .quick-link-btn {
             display: block;
             margin: 10px auto;
             width: 80%;
+        }
+        .contact-card p {
+            font-size: 0.95em;
         }
     }
 </style>
@@ -136,25 +279,51 @@
     </div>
 </div>
 
-<div class="row mb-5">
-    <div class="col-md-4 mb-4">
-        <div class="stats-card">
-            <h3>{{ members_count }}</h3>
-            <p>Total Members</p>
-        </div>
+<!-- Statistics table on left, Urgent message(s) on right -->
+<div class="stats-urgent-container">
+    <div class="stats-table-wrapper">
+        <table class="stats-table">
+            <tr>
+                <td class="stats-label">📊 Total Members</td>
+                <td class="stats-number">{{ members_count }}</td>
+            </tr>
+            <tr>
+                <td class="stats-label">👨‍👩‍👧‍👦 Family Protection Members</td>
+                <td class="stats-number">{{ family_count }}</td>
+            </tr>
+            <tr>
+                <td class="stats-label">📄 Documents Available</td>
+                <td class="stats-number">{{ documents_count }}</td>
+            </tr>
+        </table>
     </div>
-    <div class="col-md-4 mb-4">
-        <div class="stats-card">
-            <h3>{{ family_count }}</h3>
-            <p>Family Protection Members</p>
+
+    <!-- Dynamic Urgent Messages Section -->
+    {% if urgent_messages and urgent_messages|length > 0 %}
+        <!-- If there are messages, show the first (latest) one prominently -->
+        {% set msg = urgent_messages[0] %}
+        <div class="urgent-message-box">
+            <div class="urgent-header">
+                <span class="urgent-icon">🚨</span>
+                <h3>{{ msg.title }}</h3>
+            </div>
+            <div class="urgent-message-content">
+                <p>{{ msg.content }}</p>
+                <div class="message-date">{{ msg.date_added }}</div>
+            </div>
         </div>
-    </div>
-    <div class="col-md-4 mb-4">
-        <div class="stats-card">
-            <h3>{{ documents_count }}</h3>
-            <p>Documents Available</p>
+    {% else %}
+        <!-- Fallback if no messages in database -->
+        <div class="urgent-message-box">
+            <div class="urgent-header">
+                <span class="urgent-icon">ℹ️</span>
+                <h3>No Urgent Messages</h3>
+            </div>
+            <div class="urgent-message-content">
+                <p>Check back later for important updates.</p>
+            </div>
         </div>
-    </div>
+    {% endif %}
 </div>
 
 <div class="section-header">
@@ -208,19 +377,19 @@
 
 <div class="row mt-5">
     <div class="col-md-6 mb-4">
-        <div class="stats-card">
-            <h4 style="color: #FFD700; margin-bottom: 20px;">📞 Contact Information</h4>
-            <p style="color: white;">📍 Office: Zaldagar Srinagar, J&K</p>
-            <p style="color: white;">📧 Email: jkbp.association@yahoo.com</p>
-            <p style="color: white;">📞 Phone: +91 194 1234567</p>
-            <p style="color: white;">🕒 Office: Monday and Wednesday 11 AM - 2:00 PM</p>
+        <div class="contact-card">
+            <h4>📞 Contact Information</h4>
+            <p>📍 Office: Zaldagar Srinagar, J&K</p>
+            <p>📧 Email: jkbp.association@yahoo.com</p>
+            <p>📞 Phone: +91 194 1234567</p>
+            <p>🕒 Office: Monday and Wednesday 11 AM - 2:00 PM</p>
         </div>
     </div>
     <div class="col-md-6 mb-4">
-        <div class="stats-card">
-            <h4 style="color: #FFD700; margin-bottom: 20px;">🔗 Important Links</h4>
-            <p style="color: white;">• <a href="#" style="color: #FFD700;">JK Bank Official Website</a></p>
-            <p style="color: white;">• <a href="#" style="color: #FFD700;">Pensioners Portal</a></p>
+        <div class="contact-card">
+            <h4>🔗 Important Links</h4>
+            <p>• <a href="#">JK Bank Official Website</a></p>
+            <p>• <a href="#">Pensioners Portal</a></p>
         </div>
     </div>
 </div>

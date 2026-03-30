@@ -515,7 +515,7 @@
                 { key: 'code', label: 'CODE NO', altKeys: ['CODE', 'member_code'] },
                 { key: 'name', label: 'NAME', altKeys: ['NAME'] },
                 { key: 'address', label: 'ADDRESS', altKeys: ['ADDRESS'] },
-                { key: 'mobile', label: 'CELL NO', altKeys: ['CELL_NO', 'cell_no', 'MOBILE'] },
+                { key: 'cell_no', label: 'CELL NO', altKeys: ['CELL_NO', 'cell_no', 'MOBILE', 'mobile'] },
                 { key: 'email', label: 'EMAIL', altKeys: ['EMAIL'] },
                 { key: 'dob', label: 'DATE OF BIRTH', altKeys: ['DOB'] },
                 { key: 'retirement_date', label: 'RETIREMENT DATE', altKeys: ['RETIREMENT_DATE'] },
@@ -529,19 +529,28 @@
                 { key: 'designation', label: 'DESIGNATION', altKeys: ['DESIGNATION'] },
                 { key: 'pensioner_type', label: 'PENSIONER TYPE', altKeys: ['PENSIONER_TYPE'] }
             ];
+
+            function hasDisplayValue(value) {
+                return value !== null &&
+                    value !== undefined &&
+                    value !== "" &&
+                    value !== "000000" &&
+                    value !== "NOT AVAILABLE" &&
+                    value !== "N/A";
+            }
             
             // Helper to extract value from data using primary key and alternative keys
             function getFieldValue(primaryKey, altKeys) {
                 // check primary key directly
-                if (data[primaryKey] && data[primaryKey] !== "" && data[primaryKey] !== "000000") return data[primaryKey];
+                if (hasDisplayValue(data[primaryKey])) return data[primaryKey];
                 // check case variations
-                if (data[primaryKey.toUpperCase()] && data[primaryKey.toUpperCase()] !== "" && data[primaryKey.toUpperCase()] !== "000000") return data[primaryKey.toUpperCase()];
-                if (data[primaryKey.toLowerCase()] && data[primaryKey.toLowerCase()] !== "" && data[primaryKey.toLowerCase()] !== "000000") return data[primaryKey.toLowerCase()];
+                if (hasDisplayValue(data[primaryKey.toUpperCase()])) return data[primaryKey.toUpperCase()];
+                if (hasDisplayValue(data[primaryKey.toLowerCase()])) return data[primaryKey.toLowerCase()];
                 // iterate alt keys
                 for (let alt of altKeys) {
-                    if (data[alt] && data[alt] !== "" && data[alt] !== "000000") return data[alt];
-                    if (data[alt.toUpperCase()] && data[alt.toUpperCase()] !== "" && data[alt.toUpperCase()] !== "000000") return data[alt.toUpperCase()];
-                    if (data[alt.toLowerCase()] && data[alt.toLowerCase()] !== "" && data[alt.toLowerCase()] !== "000000") return data[alt.toLowerCase()];
+                    if (hasDisplayValue(data[alt])) return data[alt];
+                    if (hasDisplayValue(data[alt.toUpperCase()])) return data[alt.toUpperCase()];
+                    if (hasDisplayValue(data[alt.toLowerCase()])) return data[alt.toLowerCase()];
                 }
                 return null;
             }
@@ -552,7 +561,7 @@
             // Loop through defined fields and add rows
             fields.forEach(field => {
                 let value = getFieldValue(field.key, field.altKeys);
-                if (value !== null && value !== undefined && value !== "" && value !== "000000") {
+                if (hasDisplayValue(value)) {
                     const row = document.createElement('tr');
                     const labelCell = document.createElement('td');
                     const valueCell = document.createElement('td');
@@ -671,8 +680,9 @@
                     if (!memberData.code && memberData.CODE) memberData.code = memberData.CODE;
                     if (!memberData.name && memberData.NAME) memberData.name = memberData.NAME;
                     if (!memberData.address && memberData.ADDRESS) memberData.address = memberData.ADDRESS;
-                    if (!memberData.mobile && memberData.CELL_NO) memberData.mobile = memberData.CELL_NO;
-                    if (!memberData.mobile && memberData.MOBILE) memberData.mobile = memberData.MOBILE;
+                    if (!memberData.cell_no && memberData.CELL_NO) memberData.cell_no = memberData.CELL_NO;
+                    if (!memberData.cell_no && memberData['CELL NO']) memberData.cell_no = memberData['CELL NO'];
+                    if (!memberData.cell_no && memberData.MOBILE) memberData.cell_no = memberData.MOBILE;
                     
                     // Format values exactly like smembers.html: "NOT AVAILABLE" for missing/000000
                     // But renderMemberCard will handle formatting display with NOT AVAILABLE.
