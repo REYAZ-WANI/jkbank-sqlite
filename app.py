@@ -2,17 +2,38 @@ from flask import Flask, render_template, request, jsonify, send_from_directory,
 import sqlite3
 import os
 import traceback
+import glob
 from datetime import datetime
 from werkzeug.utils import secure_filename
 import pandas as pd
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'members.db')
+
+
+def resolve_template_dir():
+    """Use the normal templates folder, or fall back to the latest cleaned backup."""
+    default_templates = os.path.join(BASE_DIR, 'templates')
+    if os.path.isdir(default_templates):
+        return default_templates
+
+    backup_templates = sorted(
+        glob.glob(os.path.join(BASE_DIR, 'templates_backup_*', 'templates')),
+        reverse=True
+    )
+    if backup_templates:
+        return backup_templates[0]
+
+    return default_templates
+
+
+TEMPLATE_DIR = resolve_template_dir()
+
+app = Flask(__name__, template_folder=TEMPLATE_DIR)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.secret_key = "supersecretkey"
 
 # ==================== CONFIGURATION ====================
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, 'members.db')
 
 app.config['UPLOAD_FOLDER'] = os.path.join(BASE_DIR, 'static', 'uploads')
 app.config['DOCUMENT_FOLDER'] = os.path.join(BASE_DIR, 'static', 'documents')
@@ -57,6 +78,7 @@ def init_db():
             CREATE TABLE IF NOT EXISTS family_protection (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 CODE_NO TEXT UNIQUE,
+                MEMBER_NO TEXT,
                 FPP_NO TEXT,
                 NAME TEXT,
                 CELL_NO TEXT,
@@ -79,14 +101,132 @@ def init_db():
                 PHOTO_FILENAME TEXT,
                 STATUS TEXT
             );
+            
+            CREATE TABLE IF NOT EXISTS urgent_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                content TEXT NOT NULL,
+                date_added TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
         ''')
         conn.commit()
     print("✅ Database tables created")
 
+def ensure_db_schema():
+    """Keep existing databases aligned with the current schema."""
+    with get_db() as conn:
+        cur = conn.cursor()
+        cur.execute("PRAGMA table_info(family_protection)")
+        columns = {row["name"] for row in cur.fetchall()}
+        if "MEMBER_NO" not in columns:
+            conn.execute("ALTER TABLE family_protection ADD COLUMN MEMBER_NO TEXT")
+        conn.commit()
+
+def get_family_excel_files():
+    """Use DATA.xlsx only as the family protection source."""
+    data_file = os.path.join(BASE_DIR, 'DATA.xlsx')
+    return [data_file] if os.path.exists(data_file) else []
+
+def sync_family_records_from_members():
+    """Backfill missing family-protection fields from the members table."""
+    with get_db() as conn:
+        conn.execute("""
+            UPDATE family_protection
+            SET
+                MEMBER_NO = CASE
+                    WHEN MEMBER_NO IS NULL OR MEMBER_NO = '' OR MEMBER_NO = 'NOT AVAILABLE'
+                        THEN COALESCE((SELECT MEMBER_NO FROM members WHERE members.CODE_NO = family_protection.CODE_NO), MEMBER_NO)
+                    ELSE MEMBER_NO
+                END,
+                FPP_NO = CASE
+                    WHEN FPP_NO IS NULL OR FPP_NO = '' OR FPP_NO = '000000'
+                        THEN COALESCE((SELECT FPP_NO FROM members WHERE members.CODE_NO = family_protection.CODE_NO), FPP_NO)
+                    ELSE FPP_NO
+                END,
+                ADDRESS = CASE
+                    WHEN ADDRESS IS NULL OR TRIM(ADDRESS) = ''
+                        THEN COALESCE((SELECT ADDRESS FROM members WHERE members.CODE_NO = family_protection.CODE_NO), ADDRESS)
+                    ELSE ADDRESS
+                END,
+                CELL_NO = CASE
+                    WHEN CELL_NO IS NULL OR CELL_NO = '' OR CELL_NO = 'NOT AVAILABLE' OR CELL_NO = '0'
+                        THEN COALESCE(
+                            (
+                                SELECT CASE
+                                    WHEN members.CELL_NO IS NOT NULL AND members.CELL_NO NOT IN ('', '0', 'NOT AVAILABLE')
+                                        THEN members.CELL_NO
+                                    WHEN members.MOBILE IS NOT NULL AND members.MOBILE NOT IN ('', '0', 'NOT AVAILABLE')
+                                        THEN members.MOBILE
+                                    ELSE NULL
+                                END
+                                FROM members
+                                WHERE members.CODE_NO = family_protection.CODE_NO
+                            ),
+                            CELL_NO
+                        )
+                    ELSE CELL_NO
+                END
+            WHERE CODE_NO IN (SELECT CODE_NO FROM members)
+        """)
+        conn.commit()
+
+def sync_member_records_from_family():
+    """Backfill missing member fields from the family-protection table."""
+    with get_db() as conn:
+        conn.execute("""
+            UPDATE members
+            SET
+                FPP_NO = CASE
+                    WHEN FPP_NO IS NULL OR FPP_NO = '' OR FPP_NO = '000000'
+                        THEN COALESCE((SELECT FPP_NO FROM family_protection WHERE family_protection.CODE_NO = members.CODE_NO), FPP_NO)
+                    ELSE FPP_NO
+                END,
+                ADDRESS = CASE
+                    WHEN ADDRESS IS NULL OR TRIM(ADDRESS) = ''
+                        THEN COALESCE((SELECT ADDRESS FROM family_protection WHERE family_protection.CODE_NO = members.CODE_NO), ADDRESS)
+                    ELSE ADDRESS
+                END,
+                CELL_NO = CASE
+                    WHEN CELL_NO IS NULL OR CELL_NO = '' OR CELL_NO = 'NOT AVAILABLE' OR CELL_NO = '0'
+                        THEN COALESCE(
+                            (
+                                SELECT CELL_NO
+                                FROM family_protection
+                                WHERE family_protection.CODE_NO = members.CODE_NO
+                                  AND CELL_NO IS NOT NULL
+                                  AND CELL_NO NOT IN ('', 'NOT AVAILABLE', '0')
+                            ),
+                            CELL_NO
+                        )
+                    ELSE CELL_NO
+                END,
+                MOBILE = CASE
+                    WHEN MOBILE IS NULL OR MOBILE = '' OR MOBILE = 'NOT AVAILABLE' OR MOBILE = '0'
+                        THEN COALESCE(
+                            (
+                                SELECT CELL_NO
+                                FROM family_protection
+                                WHERE family_protection.CODE_NO = members.CODE_NO
+                                  AND CELL_NO IS NOT NULL
+                                  AND CELL_NO NOT IN ('', 'NOT AVAILABLE', '0')
+                            ),
+                            MOBILE
+                        )
+                    ELSE MOBILE
+                END
+            WHERE CODE_NO IN (SELECT CODE_NO FROM family_protection)
+        """)
+        conn.commit()
+
 def import_from_excel():
     """Import data from Excel files to SQLite"""
     members_file = os.path.join(BASE_DIR, 'members.xlsx')
-    fpp_file = os.path.join(BASE_DIR, 'DATA.xlsx')
+    family_files = get_family_excel_files()
+    fpp_file = family_files[0] if family_files else None
+    dor_normalizer = globals().get(
+        'normalize_dor_mm_yy',
+        lambda value: str(value).strip() if value else ''
+    )
     
     # Import members
     if os.path.exists(members_file):
@@ -102,7 +242,7 @@ def import_from_excel():
                     if not code or code == 'nan':
                         continue
                     
-                    code = code.zfill(6)
+                    code = ''.join(code.split()).zfill(6)
                     
                     # Get MEMBER_NO
                     member_no = ''
@@ -152,6 +292,8 @@ def import_from_excel():
                         cell_no = str(row.get('CELL NO', '')).strip()
                     elif 'CELL_NO' in df.columns:
                         cell_no = str(row.get('CELL_NO', '')).strip()
+                    elif 'CELL_NO\xa0' in df.columns:
+                        cell_no = str(row.get('CELL_NO\xa0', '')).strip()
                     
                     cell_no = ''.join(filter(str.isdigit, cell_no))
                     if not cell_no or cell_no == '0':
@@ -170,11 +312,11 @@ def import_from_excel():
             traceback.print_exc()
     
     # Import family protection
-    if os.path.exists(fpp_file):
+    if fpp_file and os.path.exists(fpp_file):
         try:
             df = pd.read_excel(fpp_file, dtype=str)
             df = df.fillna('')
-            print(f"📊 Family Protection columns: {list(df.columns)}")
+            print(f"📊 Family Protection columns from {os.path.basename(fpp_file)}: {list(df.columns)}")
             
             with get_db() as conn:
                 count = 0
@@ -185,6 +327,18 @@ def import_from_excel():
                     
                     code = code.zfill(6)
                     
+                    member_no = ''
+                    if 'MEMBER NO' in df.columns:
+                        member_no = str(row.get('MEMBER NO', '')).strip()
+                    elif 'MEMBER_NO' in df.columns:
+                        member_no = str(row.get('MEMBER_NO', '')).strip()
+
+                    member_no = ''.join(filter(str.isdigit, member_no))
+                    if not member_no or member_no == '0':
+                        member_no = 'NOT AVAILABLE'
+                    else:
+                        member_no = member_no.zfill(6)
+
                     fpp_no = str(row.get('FPP_NO', '')).strip()
                     fpp_no = ''.join(filter(str.isdigit, fpp_no))
                     if not fpp_no or fpp_no == '0':
@@ -194,21 +348,21 @@ def import_from_excel():
                     
                     name = str(row.get('NAME', '')).upper()
                     
-                    cell_no = str(row.get('CELL_NO', '')).strip()
+                    cell_no = str(row.get('CELL_NO', row.get('CELL NO', row.get('CELL_NO\xa0', '')))).strip()
                     cell_no = ''.join(filter(str.isdigit, cell_no))
                     if not cell_no or cell_no == '0':
                         cell_no = 'NOT AVAILABLE'
                     
                     address = str(row.get('ADDRESS', '')).upper()
-                    dor = str(row.get('DOR', '')).strip()
+                    dor = dor_normalizer(row.get('DOR', '')) or ''
                     nomination = str(row.get('NOMINATION', '')).strip()
-                    zone = str(row.get('Zone', '')).upper()
+                    zone = str(row.get('Zone', row.get('ZONE', ''))).upper()
                     
                     conn.execute('''
                         INSERT OR REPLACE INTO family_protection 
-                        (CODE_NO, FPP_NO, NAME, CELL_NO, ADDRESS, DOR, NOMINATION, ZONE)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    ''', (code, fpp_no, name, cell_no, address, dor, nomination, zone))
+                        (CODE_NO, MEMBER_NO, FPP_NO, NAME, CELL_NO, ADDRESS, DOR, NOMINATION, ZONE)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ''', (code, member_no, fpp_no, name, cell_no, address, dor, nomination, zone))
                     count += 1
                 conn.commit()
             print(f"✅ Imported {count} family protection records")
@@ -216,11 +370,40 @@ def import_from_excel():
             print(f"❌ Error importing family protection: {e}")
             traceback.print_exc()
 
+    sync_family_records_from_members()
+    sync_member_records_from_family()
+
 # Initialize database on first run
 if not os.path.exists(DB_PATH):
     print("📦 Creating new database...")
     init_db()
+    ensure_db_schema()
     import_from_excel()
+else:
+    # Ensure urgent_messages table exists even if database already existed
+    try:
+        with get_db() as conn:
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS urgent_messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    date_added TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            ''')
+            conn.commit()
+            ensure_db_schema()
+            cur = conn.cursor()
+            cur.execute("SELECT COUNT(*) FROM family_protection")
+            family_count = cur.fetchone()[0]
+    except:
+        pass
+    else:
+        if family_count == 0 and get_family_excel_files():
+            import_from_excel()
+        else:
+            sync_family_records_from_members()
+            sync_member_records_from_family()
 
 # ==================== HELPER FUNCTIONS ====================
 def find_photo(code):
@@ -254,19 +437,110 @@ def allowed_document_file(filename):
 def allowed_gallery_file(filename):
     return allowed_file(filename, app.config['ALLOWED_GALLERY_EXTENSIONS'])
 
-def format_date_mmm_yyyy(date_str):
-    if not date_str or date_str == "N/A":
-        return "N/A"
+def normalize_dor_mm_yy(date_str):
+    """Return DOR in MM-YY format, or None if invalid."""
+    if date_str is None:
+        return ""
+
+    raw_value = str(date_str).strip()
+    if not raw_value or raw_value.upper() == "N/A":
+        return ""
+
+    normalized_input = raw_value.replace("/", "-")
+    formats = [
+        "%m-%y",
+        "%m-%Y",
+        "%Y-%m-%d",
+        "%Y-%m-%d %H:%M:%S",
+        "%d-%m-%Y",
+        "%d-%m-%y",
+        "%m-%d-%Y",
+    ]
+
+    for fmt in formats:
+        try:
+            return datetime.strptime(normalized_input, fmt).strftime("%m-%y")
+        except ValueError:
+            continue
+
     try:
-        for fmt in ['%Y-%m-%d', '%d-%m-%Y', '%m/%d/%Y', '%d/%m/%Y']:
-            try:
-                date_obj = datetime.strptime(str(date_str).split()[0], fmt)
-                return date_obj.strftime('%b-%Y').upper()
-            except:
-                continue
-        return str(date_str)
-    except:
-        return str(date_str)
+        return datetime.fromisoformat(raw_value).strftime("%m-%y")
+    except ValueError:
+        return None
+
+def format_date_mmm_yyyy(date_str):
+    formatted = normalize_dor_mm_yy(date_str)
+    return formatted if formatted else "N/A"
+
+def mask_nomination(value):
+    """Mask nomination details for public display."""
+    if not value or str(value).strip() in ["", "N/A", "NOT AVAILABLE"]:
+        return "Nomination not Recorded"
+    return "Nomination is Available"
+
+def merge_family_with_member_data(family_row, member_row):
+    """Fill missing family-protection fields from members data when available."""
+    family = dict(family_row) if family_row else {}
+    member = dict(member_row) if member_row else {}
+
+    if not family:
+        return member
+
+    if member:
+        if family.get('FPP_NO') in [None, '', '000000']:
+            family['FPP_NO'] = member.get('FPP_NO') or family.get('FPP_NO')
+
+        if family.get('MEMBER_NO') in [None, '', 'NOT AVAILABLE']:
+            family['MEMBER_NO'] = member.get('MEMBER_NO') or family.get('MEMBER_NO')
+
+        if not str(family.get('ADDRESS', '')).strip():
+            family['ADDRESS'] = member.get('ADDRESS') or family.get('ADDRESS')
+
+        family_cell = str(family.get('CELL_NO', '')).strip()
+        if family_cell in ['', 'NOT AVAILABLE', '0']:
+            fallback_cell = member.get('CELL_NO') or member.get('MOBILE')
+            if fallback_cell and str(fallback_cell).strip() not in ['', 'NOT AVAILABLE', '0']:
+                family['CELL_NO'] = fallback_cell
+
+        if not str(family.get('NAME', '')).strip():
+            family['NAME'] = member.get('NAME') or family.get('NAME')
+
+    return family
+
+def merge_member_with_family_data(member_row, family_row):
+    """Fill missing member fields from family-protection data when available."""
+    member = dict(member_row) if member_row else {}
+    family = dict(family_row) if family_row else {}
+
+    if not member:
+        return family
+
+    if family:
+        if member.get('FPP_NO') in [None, '', '000000']:
+            member['FPP_NO'] = family.get('FPP_NO') or member.get('FPP_NO')
+
+        if not str(member.get('ADDRESS', '')).strip():
+            member['ADDRESS'] = family.get('ADDRESS') or member.get('ADDRESS')
+
+        member_mobile = str(member.get('MOBILE', '')).strip()
+        if member_mobile in ['', 'NOT AVAILABLE', '0']:
+            fallback_mobile = family.get('CELL_NO')
+            if fallback_mobile and str(fallback_mobile).strip() not in ['', 'NOT AVAILABLE', '0']:
+                member['MOBILE'] = fallback_mobile
+
+        member_cell = str(member.get('CELL_NO', '')).strip()
+        if member_cell in ['', 'NOT AVAILABLE', '0']:
+            fallback_cell = family.get('CELL_NO') or member.get('MOBILE')
+            if fallback_cell and str(fallback_cell).strip() not in ['', 'NOT AVAILABLE', '0']:
+                member['CELL_NO'] = fallback_cell
+
+        if family.get('DOR'):
+            member['RETIREMENT_DATE'] = format_date_mmm_yyyy(family.get('DOR'))
+
+        if family.get('ZONE'):
+            member['ZONE'] = family.get('ZONE')
+
+    return member
 
 # ==================== CONTEXT PROCESSORS ====================
 @app.context_processor
@@ -305,11 +579,15 @@ def home():
         members_count = cur.fetchone()[0]
         cur.execute("SELECT COUNT(*) FROM family_protection")
         family_count = cur.fetchone()[0]
+        # Fetch urgent messages
+        cur.execute("SELECT id, title, content, date_added FROM urgent_messages ORDER BY date_added DESC")
+        urgent_messages = cur.fetchall()
     documents_count = len(os.listdir(app.config['DOCUMENT_FOLDER'])) if os.path.exists(app.config['DOCUMENT_FOLDER']) else 0
     return render_template("index.html", 
                          members_count=members_count,
                          family_count=family_count,
-                         documents_count=documents_count)
+                         documents_count=documents_count,
+                         urgent_messages=urgent_messages)
 
 @app.route("/members")
 def members():
@@ -409,31 +687,56 @@ def search():
         if not query:
             return jsonify({"status": "error", "message": "PLEASE ENTER CODE NO OR NAME"})
 
+        normalized_code = ''.join(filter(str.isdigit, query))
+        normalized_code = normalized_code.zfill(6) if normalized_code else query
+
         with get_db() as conn:
             cur = conn.cursor()
-            # Get member from members table (which has MEMBER_NO)
             cur.execute('''
                 SELECT * FROM members
-                WHERE CODE_NO LIKE ? OR NAME LIKE ?
+                WHERE CODE_NO = ?
+                   OR CODE_NO LIKE ?
+                   OR MEMBER_NO = ?
+                   OR MEMBER_NO LIKE ?
+                   OR FPP_NO = ?
+                   OR FPP_NO LIKE ?
+                   OR NAME LIKE ?
                 LIMIT 1
-            ''', (f"%{query}%", f"%{query}%"))
+            ''', (
+                normalized_code,
+                f"%{query}%",
+                normalized_code,
+                f"%{query}%",
+                normalized_code,
+                f"%{query}%",
+                f"%{query}%"
+            ))
             row = cur.fetchone()
             
             if not row:
                 return jsonify({"status": "not found", "query": query})
             
-            member = dict(row)
+            raw_member = dict(row)
+            code = raw_member.get('CODE_NO')
+            cur.execute('SELECT * FROM family_protection WHERE CODE_NO = ? LIMIT 1', (code,))
+            family_row = cur.fetchone()
+            member = merge_member_with_family_data(raw_member, family_row)
             code = member.get('CODE_NO')
             photo = find_photo(code)
+            mobile_contact = member.get('MOBILE') or 'NOT AVAILABLE'
+            best_contact = member.get('CELL_NO') or member.get('MOBILE') or 'NOT AVAILABLE'
             
             return jsonify({
                 "status": "found",
                 "code": code,
                 "name": member.get('NAME', 'N/A'),
                 "address": member.get('ADDRESS', 'N/A'),
-                "mobile": member.get('MOBILE', 'NOT AVAILABLE'),
+                "mobile": mobile_contact,
+                "cell_no": best_contact,
                 "member no": member.get('MEMBER_NO', 'NOT AVAILABLE'),
                 "fpp_no": member.get('FPP_NO', 'NOT AVAILABLE'),
+                "retirement_date": member.get('RETIREMENT_DATE', 'N/A'),
+                "zone": member.get('ZONE', 'N/A'),
                 "photo": f"/static/photos/{photo}" if photo else None,
                 "total_found": 1
             })
@@ -449,20 +752,26 @@ def search_family():
         if not query:
             return jsonify({"status": "error", "message": "PLEASE ENTER CODE NO"})
 
+        normalized_code = ''.join(filter(str.isdigit, query))
+        normalized_code = normalized_code.zfill(6) if normalized_code else query
+
         with get_db() as conn:
             cur = conn.cursor()
             cur.execute('''
                 SELECT * FROM family_protection
-                WHERE CODE_NO LIKE ?
+                WHERE CODE_NO = ? OR CODE_NO LIKE ?
                 LIMIT 1
-            ''', (f"%{query}%",))
+            ''', (normalized_code, f"%{query}%",))
             row = cur.fetchone()
             
             if not row:
                 return jsonify({"status": "not found", "query": query})
             
-            member = dict(row)
-            code = member.get('CODE_NO')
+            family_member = dict(row)
+            code = family_member.get('CODE_NO')
+            cur.execute('SELECT * FROM members WHERE CODE_NO = ? LIMIT 1', (code,))
+            member_row = cur.fetchone()
+            member = merge_family_with_member_data(family_member, member_row)
             photo = find_photo(code)
             
             return jsonify({
@@ -474,6 +783,7 @@ def search_family():
                 "address": member.get('ADDRESS', 'N/A'),
                 "zone": member.get('ZONE', 'N/A'),
                 "dor": format_date_mmm_yyyy(member.get('DOR', 'N/A')),
+                "nomination": mask_nomination(member.get('NOMINATION', 'N/A')),
                 "photo": f"/static/photos/{photo}" if photo else None
             })
     except Exception as e:
@@ -642,24 +952,98 @@ def serve_upload(filename):
 # ==================== APPLICATION VARIABLE ====================
 application = app
 
-# ==================== RUN ====================
-if __name__ == "__main__":
-    print("\n" + "="*60)
-    print("🚀 JK BANK PENSIONERS APP (SQLite Version)")
-    print("="*60)
+# ==================== URGENT MESSAGES ADMIN ROUTES ====================
+@app.route("/admin/urgent", methods=["GET", "POST"])
+def admin_urgent():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
     
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        content = request.form.get("content", "").strip()
+        if title and content:
+            with get_db() as conn:
+                conn.execute("INSERT INTO urgent_messages (title, content) VALUES (?, ?)", (title, content))
+                conn.commit()
+            return redirect(url_for("admin_urgent"))
+        else:
+            error = "Please fill both title and content."
+            # fall through to show form with error
+    else:
+        error = None
+    
+    # Fetch all messages for display
     with get_db() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM members")
-        members = cur.fetchone()[0]
-        cur.execute("SELECT COUNT(*) FROM family_protection")
-        family = cur.fetchone()[0]
-        print(f"📊 Members: {members}")
-        print(f"📊 Family Protection: {family}")
-    
-    print("="*60 + "\n")
-    app.run(debug=False)
+        cur.execute("SELECT id, title, content, date_added FROM urgent_messages ORDER BY date_added DESC")
+        messages = cur.fetchall()
 
+    error_html = f'<p style="color:red;">{error}</p>' if error else ''
+    if messages:
+        messages_html = ''.join(
+            """
+            <div class="message">
+                <strong>{title}</strong> <small>({date_added})</small>
+                <a href="/admin/urgent/delete/{id}" class="delete" onclick="return confirm('Delete this message?');">Delete</a>
+                <p>{content}</p>
+            </div>
+            """.format(
+                title=msg["title"],
+                date_added=msg["date_added"],
+                id=msg["id"],
+                content=msg["content"],
+            )
+            for msg in messages
+        )
+    else:
+        messages_html = '<p>No messages yet.</p>'
+    
+    # Simple inline HTML form (no separate template needed)
+    return f'''
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Manage Urgent Messages</title>
+        <style>
+            body {{ font-family: Arial; margin: 40px; background: #f0f0f0; }}
+            .container {{ max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }}
+            input, textarea {{ width: 100%; padding: 8px; margin: 5px 0 15px; }}
+            button {{ background: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer; }}
+            .message {{ border: 1px solid #ddd; margin: 10px 0; padding: 10px; border-radius: 5px; }}
+            .delete {{ color: red; text-decoration: none; margin-left: 15px; }}
+            hr {{ margin: 20px 0; }}
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>Add New Urgent Message</h2>
+            {error_html}
+            <form method="POST">
+                <label>Title:</label>
+                <input type="text" name="title" required>
+                <label>Content:</label>
+                <textarea name="content" rows="4" required></textarea>
+                <button type="submit">Add Message</button>
+            </form>
+            <hr>
+            <h3>Existing Messages</h3>
+            {messages_html}
+            <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+        </div>
+    </body>
+    </html>
+    '''
+
+@app.route("/admin/urgent/delete/<int:id>")
+def delete_urgent(id):
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    with get_db() as conn:
+        conn.execute("DELETE FROM urgent_messages WHERE id = ?", (id,))
+        conn.commit()
+    return redirect(url_for("admin_urgent"))
+
+# ==================== RUN ====================
 @app.route("/download-applications")
 def download_applications():
     if not session.get('admin'):
@@ -781,7 +1165,6 @@ def send_message():
 
 # ==================== ADDITIONAL ADMIN ROUTES ====================
 
-
 @app.route("/admin/dashboard")
 def admin_dashboard():
     if not session.get("admin"):
@@ -803,7 +1186,6 @@ def admin_dashboard():
                            members_count=members_count,
                            family_count=family_count,
                            documents_count=documents_count)
-
 
 @app.route("/admin/members")
 def admin_member_list():
@@ -837,23 +1219,31 @@ def add_member():
         return redirect(url_for("admin_login"))
     
     if request.method == "POST":
-        code_no = request.form.get("code", "").strip()
+        code_no = ''.join(filter(str.isdigit, request.form.get("code", "").strip())).zfill(6)
+        member_no = ''.join(filter(str.isdigit, request.form.get("member_no", "").strip()))
+        fpp_no = ''.join(filter(str.isdigit, request.form.get("fpp_no", "").strip()))
         name = request.form.get("name", "").upper()
         address = request.form.get("address", "").upper()
-        mobile = request.form.get("mobile", "")
+        cell_no = ''.join(filter(str.isdigit, request.form.get("cell_no", "").strip()))
+        mobile = cell_no
+
+        member_no = member_no.zfill(6) if member_no else ""
+        fpp_no = fpp_no.zfill(6) if fpp_no else ""
         
         conn = get_db()
         cur = conn.cursor()
         try:
             cur.execute("""
-                INSERT INTO members (CODE_NO, NAME, ADDRESS, MOBILE)
-                VALUES (?, ?, ?, ?)
-            """, (code_no, name, address, mobile))
+                INSERT INTO members (CODE_NO, MEMBER_NO, FPP_NO, NAME, ADDRESS, MOBILE, CELL_NO)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (code_no, member_no, fpp_no, name, address, mobile, cell_no))
             conn.commit()
         except Exception as e:
             conn.close()
             return f"Error: {e}"
         conn.close()
+        sync_family_records_from_members()
+        sync_member_records_from_family()
         
         return redirect(url_for("admin_member_list"))
     
@@ -868,16 +1258,25 @@ def edit_member(code):
     cur = conn.cursor()
     
     if request.method == "POST":
+        member_no = ''.join(filter(str.isdigit, request.form.get("member_no", "").strip()))
+        fpp_no = ''.join(filter(str.isdigit, request.form.get("fpp_no", "").strip()))
         name = request.form.get("name", "").upper()
         address = request.form.get("address", "").upper()
-        mobile = request.form.get("mobile", "")
+        cell_no = ''.join(filter(str.isdigit, request.form.get("cell_no", "").strip()))
+        mobile = cell_no
+
+        member_no = member_no.zfill(6) if member_no else ""
+        fpp_no = fpp_no.zfill(6) if fpp_no else ""
         
         cur.execute("""
-            UPDATE members SET NAME=?, ADDRESS=?, MOBILE=?
+            UPDATE members
+            SET MEMBER_NO=?, FPP_NO=?, NAME=?, ADDRESS=?, MOBILE=?, CELL_NO=?
             WHERE CODE_NO=?
-        """, (name, address, mobile, code))
+        """, (member_no, fpp_no, name, address, mobile, cell_no, code))
         conn.commit()
         conn.close()
+        sync_family_records_from_members()
+        sync_member_records_from_family()
         return redirect(url_for("admin_member_list"))
     
     cur.execute("SELECT * FROM members WHERE CODE_NO=?", (code,))
@@ -888,10 +1287,13 @@ def edit_member(code):
         return "Member not found"
     
     member_dict = {
-        'CODE_NO': member[1],
-        'NAME': member[4],
-        'ADDRESS': member[5],
-        'MOBILE': member[6]
+        'CODE_NO': member['CODE_NO'],
+        'MEMBER_NO': member['MEMBER_NO'],
+        'FPP_NO': member['FPP_NO'],
+        'NAME': member['NAME'],
+        'ADDRESS': member['ADDRESS'],
+        'MOBILE': member['MOBILE'],
+        'CELL_NO': member['CELL_NO']
     }
     
     return render_template("admin_edit_member.html", member=member_dict)
@@ -956,14 +1358,14 @@ def admin_family_members():
     member_list = []
     for m in members:
         member_list.append({
-            'CODE_NO': m[1] if len(m) > 1 else '',
-            'MEMBER_NO': m[2] if len(m) > 2 else '',
-            'FPP_NO': m[3] if len(m) > 3 else '',
-            'NAME': m[4] if len(m) > 4 else '',
-            'CELL_NO': m[5] if len(m) > 5 else '',
-            'ADDRESS': m[6] if len(m) > 6 else '',
-            'DOR': m[7] if len(m) > 7 else '',
-            'ZONE': m[8] if len(m) > 8 else ''
+            'CODE_NO': m['CODE_NO'],
+            'MEMBER_NO': m['MEMBER_NO'],
+            'FPP_NO': m['FPP_NO'],
+            'NAME': m['NAME'],
+            'CELL_NO': m['CELL_NO'],
+            'ADDRESS': m['ADDRESS'],
+            'DOR': format_date_mmm_yyyy(m['DOR']),
+            'ZONE': m['ZONE']
         })
     
     return render_template("admin_family_members.html", members=member_list)
@@ -984,7 +1386,8 @@ def add_family_member():
         cell_no = request.form.get("cell_no", "")
         address = request.form.get("address", "").upper()
         zone = request.form.get("zone", "").upper()
-        dor = request.form.get("dor", "")
+        raw_dor = request.form.get("dor", "").strip()
+        dor = normalize_dor_mm_yy(raw_dor)
         
         conn = get_db()
         cur = conn.cursor()
@@ -995,6 +1398,8 @@ def add_family_member():
         
         if existing:
             error = f"Family member with code {code_no} already exists!"
+        elif raw_dor and dor is None:
+            error = "Date of Retirement must be in MM-YY format, for example 04-96."
         else:
             try:
                 cur.execute("""
@@ -1026,5 +1431,86 @@ def delete_family_member(code):
     
     return redirect(url_for("admin_family_members"))
 
+# ========== NEW EDIT ROUTE FOR FAMILY MEMBERS ==========
+@app.route("/admin/edit-family/<code>", methods=["GET", "POST"])
+def edit_family_member(code):
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    
+    conn = get_db()
+    cur = conn.cursor()
+    
+    if request.method == "POST":
+        fpp_no = request.form.get("fpp_no", "").strip()
+        name = request.form.get("name", "").upper()
+        cell_no = request.form.get("cell_no", "").strip()
+        address = request.form.get("address", "").upper()
+        zone = request.form.get("zone", "").upper()
+        raw_dor = request.form.get("dor", "").strip()
+        dor = normalize_dor_mm_yy(raw_dor)
+        nomination = request.form.get("nomination", "").strip().upper()
+
+        if raw_dor and dor is None:
+            conn.close()
+            family = {
+                'CODE_NO': code,
+                'FPP_NO': fpp_no,
+                'NAME': name,
+                'CELL_NO': cell_no,
+                'ADDRESS': address,
+                'ZONE': zone,
+                'DOR': raw_dor,
+                'NOMINATION': nomination
+            }
+            return render_template(
+                "admin_edit_family.html",
+                family=family,
+                error="Date of Retirement must be in MM-YY format, for example 04-96."
+            ), 400
+        
+        cur.execute("""
+            UPDATE family_protection
+            SET FPP_NO=?, NAME=?, CELL_NO=?, ADDRESS=?, ZONE=?, DOR=?, NOMINATION=?
+            WHERE CODE_NO=?
+        """, (fpp_no, name, cell_no, address, zone, dor, nomination, code))
+        conn.commit()
+        conn.close()
+        return redirect(url_for("admin_family_members"))
+    
+    cur.execute("SELECT * FROM family_protection WHERE CODE_NO=?", (code,))
+    row = cur.fetchone()
+    conn.close()
+    
+    if not row:
+        return "Family member not found", 404
+    
+    family = {
+        'CODE_NO': row['CODE_NO'],
+        'FPP_NO': row['FPP_NO'],
+        'NAME': row['NAME'],
+        'CELL_NO': row['CELL_NO'],
+        'ADDRESS': row['ADDRESS'],
+        'ZONE': row['ZONE'],
+        'DOR': normalize_dor_mm_yy(row['DOR']) or '',
+        'NOMINATION': row['NOMINATION']
+    }
+    
+    return render_template("admin_edit_family.html", family=family)
 
 
+if __name__ == "__main__":
+    print("\n" + "=" * 60)
+    print("🚀 JK BANK PENSIONERS APP (SQLite Version)")
+    print("=" * 60)
+
+    with get_db() as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM members")
+        members = cur.fetchone()[0]
+        cur.execute("SELECT COUNT(*) FROM family_protection")
+        family = cur.fetchone()[0]
+        print(f"📊 Members: {members}")
+        print(f"📊 Family Protection: {family}")
+
+    print("=" * 60 + "\n")
+    app.run(debug=False)
